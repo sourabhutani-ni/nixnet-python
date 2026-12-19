@@ -20,8 +20,11 @@ from datetime import datetime
 import os
 import re
 import sys
+
 import tomli
-sys.path.insert(0, os.path.abspath('../'))
+
+src_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'src'))
+sys.path.insert(0, src_path)
 
 
 def get_project_metadata_from_pyproject_toml():
@@ -34,12 +37,11 @@ def get_project_metadata_from_pyproject_toml():
     script_dir = os.path.dirname(os.path.realpath(__file__))
     with open(os.path.join(script_dir, "../pyproject.toml"), "rb") as pyproject_file:
         pyproject = tomli.load(pyproject_file)
-    pyproject_metadata = pyproject["tool"]["poetry"]
-    author_regex = re.compile("(.+) <.+>")
+    pyproject_metadata = pyproject["project"]
     short_version_regex = re.compile("^\\d+\\.\\d+")
     return (
         pyproject_metadata["name"],
-        author_regex.search(pyproject_metadata["authors"][0]).group(1),
+        pyproject_metadata["authors"][0]["name"],
         pyproject_metadata["version"],
         short_version_regex.search(pyproject_metadata["version"]).group(0),
     )
