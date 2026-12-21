@@ -5,7 +5,7 @@ description = "NI-XNET Python API"
 authors = [{ name = "NI", email = "opensource@ni.com" }]
 license = "MIT"
 readme = "README.rst"
-requires-python = ">=3.9,<3.14"
+requires-python = '>=3.11,<4.0'
 keywords = ["nixnet"]
 dynamic = ["dependencies"]
 classifiers = [
@@ -16,11 +16,11 @@ classifiers = [
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Python :: Implementation :: PyPy",
     "Topic :: System :: Hardware :: Hardware Drivers",
@@ -59,7 +59,7 @@ pep8-naming = "^0.14.1"
 optional = true
 
 [tool.poetry.group.mypy.dependencies]
-mypy = "^1.15.0"
+mypy = ">=2.5,<3.0"
 types-six = ">=1.17.0,<1.18.0"
 
 
