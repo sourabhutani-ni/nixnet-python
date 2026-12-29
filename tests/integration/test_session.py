@@ -124,7 +124,7 @@ def test_session_properties_transition(can_out_interface):
 
 
 def test_parse_can_comm_bitfield():
-    """A part of Session.can_comm"""
+    """A part of Session.can_comm."""
     comm = _utils.parse_can_comm_bitfield(0)
     assert comm == types.CanComm(
         constants.CanCommState.ERROR_ACTIVE,
@@ -147,7 +147,7 @@ def test_parse_can_comm_bitfield():
 
 
 def test_parse_lin_comm_bitfield():
-    """A part of Session.lin_comm"""
+    """A part of Session.lin_comm."""
     comm = _utils.parse_lin_comm_bitfield(0, 0)
     assert comm == types.LinComm(
         sleep=False,
@@ -261,7 +261,7 @@ def test_flush_baseline(can_in_interface, can_out_interface):
 
 @pytest.mark.integration
 def test_flush_output_queue(can_in_interface, can_out_interface):
-    """Verifies that `flush` drops frames in the output queue
+    """Verifies that `flush` drops frames in the output queue.
 
     Assumes test_frames.test_queued_loopback works.
     """
