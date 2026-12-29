@@ -1,16 +1,15 @@
 import pytest  # type: ignore
 
-from nixnet import constants
-from nixnet import database
+from nixnet import constants, database
 
 
 @pytest.mark.integration
 def test_database_lin_sched_container():
-    with database.Database('NIXNET_exampleLDF') as db:
-        cluster = db.clusters['Cluster']  # type: database.Cluster
-        sched_1 = cluster.lin_schedules['FastSchedule']  # type: database.LinSched
-        sched_2 = cluster.lin_schedules['FastSchedule']  # type: database.LinSched
-        sched_3 = cluster.lin_schedules['SlowSchedule']  # type: database.LinSched
+    with database.Database("NIXNET_exampleLDF") as db:
+        cluster = db.clusters["Cluster"]  # type: database.Cluster
+        sched_1 = cluster.lin_schedules["FastSchedule"]  # type: database.LinSched
+        sched_2 = cluster.lin_schedules["FastSchedule"]  # type: database.LinSched
+        sched_3 = cluster.lin_schedules["SlowSchedule"]  # type: database.LinSched
 
         # test dunders
         assert sched_1 == sched_2
@@ -21,24 +20,24 @@ def test_database_lin_sched_container():
 
 @pytest.mark.integration
 def test_database_lin_sched_functions():
-    with database.Database('NIXNET_exampleLDF') as db:
-        sched = db.find(database.LinSched, 'FastSchedule')  # type: database.LinSched
+    with database.Database("NIXNET_exampleLDF") as db:
+        sched = db.find(database.LinSched, "FastSchedule")  # type: database.LinSched
         sched.check_config_status()
-        sched.find(database.LinSchedEntry, 'se1')
+        sched.find(database.LinSchedEntry, "se1")
 
 
 @pytest.mark.integration
 def test_database_lin_sched_properties():
-    with database.Database('NIXNET_exampleLDF') as db:
-        sched = db.find(database.LinSched, 'FastSchedule')  # type: database.LinSched
+    with database.Database("NIXNET_exampleLDF") as db:
+        sched = db.find(database.LinSched, "FastSchedule")  # type: database.LinSched
 
         # test references
         print(sched.clst)
         assert len(sched.entries) > 0
 
         # test setters
-        sched.comment = 'This is a comment.'
-        sched.name = 'NewScheduleName'
+        sched.comment = "This is a comment."
+        sched.name = "NewScheduleName"
         sched.priority = sched.priority
         sched.run_mode = constants.LinSchedRunMode.NULL
 

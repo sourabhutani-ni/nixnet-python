@@ -47,20 +47,18 @@ pytest = "^8.3.5"
 pytest-cov = "^6.1.1"
 
 
-[tool.poetry.group.flake8]
+[tool.poetry.group.lint]
 optional = true
 
-[tool.poetry.group.flake8.dependencies]
-hacking = "^7.0.0"
-pep8-naming = "^0.14.1"
-
-
-[tool.poetry.group.mypy]
-optional = true
-
-[tool.poetry.group.mypy.dependencies]
+[tool.poetry.group.lint.dependencies]
+ni-python-styleguide = ">=0.5.1"
 mypy = ">=2.5,<3.0"
 types-six = ">=1.17.0,<1.18.0"
+
+
+[tool.ni-python-styleguide]
+application-import-names = "nixnet,nixnet_examples,tests"
+extend_exclude = "build,docs,.tox,__pycache__,.venv*"
 
 
 [tool.poetry.group.docs]

@@ -1,16 +1,15 @@
 import pytest  # type: ignore
 
-from nixnet import constants
-from nixnet import database
+from nixnet import constants, database
 
 
 @pytest.mark.integration
 def test_database_ecu_container():
-    with database.Database('NIXNET_example') as db:
-        cluster = db.clusters['CAN_Demo_Box_Cluster']  # type: database.Cluster
-        ecu_1 = cluster.ecus['CAN_Demo_Box']  # type: database.Ecu
-        ecu_2 = cluster.ecus['CAN_Demo_Box']  # type: database.Ecu
-        ecu_3 = cluster.ecus['PC_Master']  # type: database.Ecu
+    with database.Database("NIXNET_example") as db:
+        cluster = db.clusters["CAN_Demo_Box_Cluster"]  # type: database.Cluster
+        ecu_1 = cluster.ecus["CAN_Demo_Box"]  # type: database.Ecu
+        ecu_2 = cluster.ecus["CAN_Demo_Box"]  # type: database.Ecu
+        ecu_3 = cluster.ecus["PC_Master"]  # type: database.Ecu
 
         # test dunders
         assert ecu_1 == ecu_2
@@ -21,23 +20,23 @@ def test_database_ecu_container():
 
 @pytest.mark.integration
 def test_database_ecu_functions():
-    with database.Database('NIXNET_example') as db:
-        ecu = db.find(database.Ecu, 'PC_Master')  # type: database.Ecu
+    with database.Database("NIXNET_example") as db:
+        ecu = db.find(database.Ecu, "PC_Master")  # type: database.Ecu
         ecu.check_config_status()
 
 
 @pytest.mark.integration
 def test_database_ecu_properties():
-    with database.Database('NIXNET_exampleLDF') as db:
-        ecu = db.find(database.Ecu, 'Master1')  # type: database.Ecu
+    with database.Database("NIXNET_exampleLDF") as db:
+        ecu = db.find(database.Ecu, "Master1")  # type: database.Ecu
 
         # test references
         assert len(list(ecu.rx_frms)) > 0
         assert len(list(ecu.tx_frms)) > 0
 
         # test setters
-        ecu.comment = 'This is a comment.'
-        ecu.name = 'NewEcuName'
+        ecu.comment = "This is a comment."
+        ecu.name = "NewEcuName"
 
         # test getters
         print(ecu.clst)
@@ -47,8 +46,8 @@ def test_database_ecu_properties():
 
 @pytest.mark.integration
 def test_database_ecu_properties_lin():
-    with database.Database('NIXNET_exampleLDF') as db:
-        ecu = db.find(database.Ecu, 'Master1')  # type: database.Ecu
+    with database.Database("NIXNET_exampleLDF") as db:
+        ecu = db.find(database.Ecu, "Master1")  # type: database.Ecu
 
         # test setters
         ecu.lin_master = ecu.lin_master

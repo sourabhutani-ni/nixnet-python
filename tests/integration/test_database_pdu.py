@@ -1,16 +1,15 @@
 import pytest  # type: ignore
 
-from nixnet import database
-from nixnet import errors
+from nixnet import database, errors
 
 
 @pytest.mark.integration
 def test_database_pdu_container():
-    with database.Database('NIXNET_example') as db:
-        cluster = db.clusters['CAN_Cluster']  # type: database.Cluster
-        pdu_1 = cluster.pdus['CANCyclicFrame1_pdu']  # type: database.Pdu
-        pdu_2 = cluster.pdus['CANCyclicFrame1_pdu']  # type: database.Pdu
-        pdu_3 = cluster.pdus['CANCyclicFrame2_pdu']  # type: database.Pdu
+    with database.Database("NIXNET_example") as db:
+        cluster = db.clusters["CAN_Cluster"]  # type: database.Cluster
+        pdu_1 = cluster.pdus["CANCyclicFrame1_pdu"]  # type: database.Pdu
+        pdu_2 = cluster.pdus["CANCyclicFrame1_pdu"]  # type: database.Pdu
+        pdu_3 = cluster.pdus["CANCyclicFrame2_pdu"]  # type: database.Pdu
 
         # test dunders
         assert pdu_1 == pdu_2
@@ -21,15 +20,15 @@ def test_database_pdu_container():
 
 @pytest.mark.integration
 def test_database_pdu_functions():
-    with database.Database('NIXNET_example') as db:
-        pdu = db.find(database.Pdu, 'CANCyclicFrame1_pdu')  # type: database.Pdu
+    with database.Database("NIXNET_example") as db:
+        pdu = db.find(database.Pdu, "CANCyclicFrame1_pdu")  # type: database.Pdu
         pdu.check_config_status()
 
 
 @pytest.mark.integration
 def test_database_pdu_properties():
-    with database.Database('NIXNET_example') as db:
-        pdu = db.find(database.Pdu, 'CANCyclicFrame1_pdu')  # type: database.Pdu
+    with database.Database("NIXNET_example") as db:
+        pdu = db.find(database.Pdu, "CANCyclicFrame1_pdu")  # type: database.Pdu
 
         # test references
         print(pdu.cluster)
@@ -41,8 +40,8 @@ def test_database_pdu_properties():
             print(pdu.mux_data_mux_sig)
 
         # test setters
-        pdu.comment = 'This is a comment.'
-        pdu.name = 'NewPduName'
+        pdu.comment = "This is a comment."
+        pdu.name = "NewPduName"
         pdu.payload_len = pdu.payload_len
 
         # test getters

@@ -5,21 +5,29 @@ import pytest  # type: ignore
 
 def pytest_addoption(parser):
     parser.addoption(
-        "--can-out-interface", default="None",
+        "--can-out-interface",
+        default="None",
         action="store",
-        help="The CAN interface to use with the tests")
+        help="The CAN interface to use with the tests",
+    )
     parser.addoption(
-        "--can-in-interface", default="None",
+        "--can-in-interface",
+        default="None",
         action="store",
-        help="The CAN interface to use with the tests")
+        help="The CAN interface to use with the tests",
+    )
     parser.addoption(
-        "--lin-out-interface", default="None",
+        "--lin-out-interface",
+        default="None",
         action="store",
-        help="The LIN interface to use with the tests")
+        help="The LIN interface to use with the tests",
+    )
     parser.addoption(
-        "--lin-in-interface", default="None",
+        "--lin-in-interface",
+        default="None",
         action="store",
-        help="The LIN interface to use with the tests")
+        help="The LIN interface to use with the tests",
+    )
 
 
 @pytest.fixture
@@ -58,5 +66,5 @@ def lin_out_interface(request):
 def custom_database_path():
     tests_path = os.path.dirname(__file__)
     root_path = os.path.dirname(tests_path)
-    database_path = os.path.join(root_path, 'nixnet_examples', 'databases', 'custom_database.dbc')
+    database_path = os.path.join(root_path, "nixnet_examples", "databases", "custom_database.dbc")
     return database_path

@@ -7,15 +7,13 @@ import nixnet
 
 @pytest.mark.integration
 def test_signals_container(can_in_interface):
-    database_name = 'NIXNET_example'
-    cluster_name = 'CAN_Cluster'
-    signal_name = 'CANEventSignal1'
+    database_name = "NIXNET_example"
+    cluster_name = "CAN_Cluster"
+    signal_name = "CANEventSignal1"
 
     with nixnet.SignalInSinglePointSession(
-            can_in_interface,
-            database_name,
-            cluster_name,
-            signal_name) as input_session:
+        can_in_interface, database_name, cluster_name, signal_name
+    ) as input_session:
         assert signal_name in input_session.signals
         assert 0 in input_session.signals
 
@@ -42,20 +40,16 @@ def test_signals_container(can_in_interface):
 
 @pytest.mark.integration
 def test_singlepoint_loopback(can_in_interface, can_out_interface):
-    database_name = 'NIXNET_example'
-    cluster_name = 'CAN_Cluster'
-    signal_names = ['CANEventSignal1', 'CANEventSignal2']
+    database_name = "NIXNET_example"
+    cluster_name = "CAN_Cluster"
+    signal_names = ["CANEventSignal1", "CANEventSignal2"]
 
     with nixnet.SignalInSinglePointSession(
-            can_in_interface,
-            database_name,
-            cluster_name,
-            signal_names) as input_session:
+        can_in_interface, database_name, cluster_name, signal_names
+    ) as input_session:
         with nixnet.SignalOutSinglePointSession(
-                can_out_interface,
-                database_name,
-                cluster_name,
-                signal_names) as output_session:
+            can_out_interface, database_name, cluster_name, signal_names
+        ) as output_session:
             # Start the input session manually to make sure that the first
             # frame value sent before the initial read will be received.
             input_session.start()

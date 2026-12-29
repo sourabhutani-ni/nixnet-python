@@ -1,18 +1,16 @@
 import pytest  # type: ignore
 
-from nixnet import database
-from nixnet import errors
-
+from nixnet import database, errors
 from nixnet.database import _collection  # NOQA: F401
 
 
 @pytest.mark.integration
 def test_database_collection_container():
-    test_cluster_name = '__cluster__name__for__testing__'
-    with database.Database('NIXNET_example') as db:
+    test_cluster_name = "__cluster__name__for__testing__"
+    with database.Database("NIXNET_example") as db:
         collection_1 = db.clusters  # type: _collection.DbCollection
         collection_2 = db.clusters  # type: _collection.DbCollection
-        collection_3 = db.clusters['CAN_Cluster'].ecus  # type: _collection.DbCollection
+        collection_3 = db.clusters["CAN_Cluster"].ecus  # type: _collection.DbCollection
 
         # test dunders
         assert collection_1 == collection_2
@@ -28,7 +26,7 @@ def test_database_collection_container():
 
         # test '__del__' after using the add function
         cluster = db.clusters.add(test_cluster_name)
-        assert (cluster == db.clusters[test_cluster_name])
+        assert cluster == db.clusters[test_cluster_name]
         del db.clusters[test_cluster_name]
         with pytest.raises(errors.XnetError):
             print(db.clusters[test_cluster_name])
