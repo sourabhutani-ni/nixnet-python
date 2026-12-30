@@ -1,31 +1,29 @@
+"""Demonstrate queued CAN frame transmission and reception."""
+
 import time
 
 import six
 
 import nixnet
-from nixnet import constants
-from nixnet import types
+from nixnet import constants, types
 
 
 def main():
-    database_name = 'NIXNET_example'
-    cluster_name = 'CAN_Cluster'
-    input_frame = 'CANEventFrame1'
-    output_frame = 'CANEventFrame1'
-    interface1 = 'CAN1'
-    interface2 = 'CAN2'
+    """Send and receive CAN frames using queued sessions."""
+    database_name = "NIXNET_example"
+    cluster_name = "CAN_Cluster"
+    input_frame = "CANEventFrame1"
+    output_frame = "CANEventFrame1"
+    interface1 = "CAN1"
+    interface2 = "CAN2"
 
     with nixnet.FrameInQueuedSession(
-            interface1,
-            database_name,
-            cluster_name,
-            input_frame) as input_session:
+        interface1, database_name, cluster_name, input_frame
+    ) as input_session:
         with nixnet.FrameOutQueuedSession(
-                interface2,
-                database_name,
-                cluster_name,
-                output_frame) as output_session:
-            terminated_cable = six.moves.input('Are you using a terminated cable (Y or N)? ')
+            interface2, database_name, cluster_name, output_frame
+        ) as output_session:
+            terminated_cable = six.moves.input("Are you using a terminated cable (Y or N)? ")
             if terminated_cable.lower() == "y":
                 input_session.intf.can_term = constants.CanTerm.ON
                 output_session.intf.can_term = constants.CanTerm.OFF
@@ -41,12 +39,16 @@ def main():
             # frame value sent before the initial read will be received.
             input_session.start()
 
-            user_value = six.moves.input('Enter payload [int, int]: ')
+            user_value = six.moves.input("Enter payload [int, int]: ")
             try:
                 payload_list = [int(x.strip()) for x in user_value.split(",")]
             except ValueError:
                 payload_list = [2, 4, 8, 16]
-                print('Unrecognized input ({}). Setting data buffer to {}'.format(user_value, payload_list))
+                print(
+                    "Unrecognized input ({}). Setting data buffer to {}".format(
+                        user_value, payload_list
+                    )
+                )
 
             id = types.CanIdentifier(0)
             payload = bytearray(payload_list)
@@ -59,8 +61,11 @@ def main():
 
                 frame.payload = payload
                 output_session.frames.write([frame])
-                print('Sent frame with ID: {} payload: {}'.format(frame.identifier,
-                                                                  list(frame.payload)))
+                print(
+                    "Sent frame with ID: {} payload: {}".format(
+                        frame.identifier, list(frame.payload)
+                    )
+                )
 
                 # Wait 1 s and then read the received values.
                 # They should be the same as the ones sent.
@@ -69,19 +74,22 @@ def main():
                 count = 1
                 frames = input_session.frames.read(count)
                 for frame in frames:
-                    print('Received frame with ID: {} payload: {}'.format(frame.identifier,
-                                                                          list(six.iterbytes(frame.payload))))
+                    print(
+                        "Received frame with ID: {} payload: {}".format(
+                            frame.identifier, list(six.iterbytes(frame.payload))
+                        )
+                    )
 
                 i += 1
                 if max(payload) + i > 0xFF:
                     i = 0
 
-                inp = six.moves.input('Hit enter to continue (q to quit): ')
-                if inp.lower() == 'q':
+                inp = six.moves.input("Hit enter to continue (q to quit): ")
+                if inp.lower() == "q":
                     break
 
-            print('Data acquisition stopped.')
+            print("Data acquisition stopped.")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
