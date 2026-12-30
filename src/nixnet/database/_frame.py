@@ -1,47 +1,52 @@
 import operator
 import typing  # NOQA: F401
 
-from nixnet import _cconsts
-from nixnet import _errors
-from nixnet import _props
-from nixnet import constants
-from nixnet import types
-
-from nixnet.database import _cluster
-from nixnet.database import _collection
-from nixnet.database import _database_object
-from nixnet.database import _dbc_attributes
-from nixnet.database import _find_object
-from nixnet.database import _signal
+from nixnet import _cconsts, _errors, _props, constants, types
+from nixnet.database import (
+    _cluster,
+    _collection,
+    _database_object,
+    _dbc_attributes,
+    _find_object,
+    _signal,
+)
 
 
 class Frame(_database_object.DatabaseObject):
-    """Database frame"""
+    """Database frame."""
 
-    def __init__(
-            self,
-            **kwargs  # type: int
-    ):
-        # type: (...) -> None
-        if not kwargs or '_handle' not in kwargs:
+    def __init__(self, **kwargs: int) -> None:
+        """Initialize the frame and its signal and subframe collections."""
+        if not kwargs or "_handle" not in kwargs:
             raise TypeError()
 
-        self._handle = kwargs['_handle']
+        self._handle = kwargs["_handle"]
         self._dbc_attributes = None  # type: typing.Optional[_dbc_attributes.DbcAttributeCollection]
 
         from nixnet.database import _subframe
+
         self._mux_static_signals = _collection.DbCollection(
-            self._handle, constants.ObjectClass.SIGNAL, _cconsts.NX_PROP_FRM_MUX_STATIC_SIG_REFS, _signal.Signal)
+            self._handle,
+            constants.ObjectClass.SIGNAL,
+            _cconsts.NX_PROP_FRM_MUX_STATIC_SIG_REFS,
+            _signal.Signal,
+        )
         self._mux_subframes = _collection.DbCollection(
-            self._handle, constants.ObjectClass.SUBFRAME, _cconsts.NX_PROP_FRM_MUX_SUBFRAME_REFS, _subframe.SubFrame)
+            self._handle,
+            constants.ObjectClass.SUBFRAME,
+            _cconsts.NX_PROP_FRM_MUX_SUBFRAME_REFS,
+            _subframe.SubFrame,
+        )
 
     def __eq__(self, other):
+        """Compare frames by their database handles."""
         if isinstance(other, self.__class__):
             return self._handle == other._handle
         else:
             return NotImplemented
 
     def __ne__(self, other):
+        """Return whether this frame differs from another frame."""
         result = self.__eq__(other)
         if result is NotImplemented:
             return result
@@ -49,10 +54,12 @@ class Frame(_database_object.DatabaseObject):
             return not result
 
     def __hash__(self):
+        """Return a hash based on the database handle."""
         return hash(self._handle)
 
     def __repr__(self):
-        return '{}(handle={})'.format(type(self).__name__, self._handle)
+        """Return a representation containing the frame handle."""
+        return "{}(handle={})".format(type(self).__name__, self._handle)
 
     def check_config_status(self):
         # type: () -> None
@@ -72,9 +79,9 @@ class Frame(_database_object.DatabaseObject):
         _errors.check_for_error(status_code)
 
     def find(
-            self,
-            object_class,  # type: typing.Type[_database_object.DatabaseObject]
-            object_name,  # type: typing.Text
+        self,
+        object_class,  # type: typing.Type[_database_object.DatabaseObject]
+        object_name,  # type: typing.Text
     ):
         # type: (...) -> _database_object.DatabaseObject
         """Finds an object in the database.
@@ -98,7 +105,8 @@ class Frame(_database_object.DatabaseObject):
         If not, you must include the :any:`Frame<_frame.Frame>` name as a prefix,
         such as ``myFrameA.mySignal``.
 
-        NI-XNET supports the following subclasses of ``DatabaseObject`` as arguments for ``object_class``:
+        NI-XNET supports the following subclasses of ``DatabaseObject`` as arguments for
+        ``object_class``:
 
         *   :any:`nixnet.database.Cluster<Cluster>`
         *   :any:`nixnet.database.Frame<_frame.Frame>`
@@ -112,11 +120,14 @@ class Frame(_database_object.DatabaseObject):
         Args:
             object_class(``DatabaseObject``): The class of the object to find.
             object_name(str): The name of the object to find.
+
         Returns:
             An instance of the found object.
+
         Raises:
             ValueError: Unsupported value provided for argument ``object_class``.
             :any:`XnetError`: The object is not found.
+
         """
         return _find_object.find_object(self._handle, object_class, object_name)
 
@@ -158,7 +169,7 @@ class Frame(_database_object.DatabaseObject):
     @property
     def default_payload(self):
         # type: () -> typing.Iterable[int]
-        """list of int: Get or set the frame default payload, specified as a list of ints.
+        """List of int: Get or set the frame default payload, specified as a list of ints.
 
         Each int in the list represents a byte (U8).
         The number of bytes in the list must match the :any:`Frame.payload_len` property.
@@ -190,7 +201,8 @@ class Frame(_database_object.DatabaseObject):
             *   :any:`Frame.can_timing_type` is  ``CYCLIC_EVENT``.
             *   LIN frame in a schedule entry where :any:`LinSchedEntry.type` is ``UNCONDITIONAL``.
 
-            The following frame configurations cannot transmit prior to writing, so this property is not used:
+            The following frame configurations cannot transmit prior to writing, so this property is
+            not used:
 
             *   :any:`Frame.can_timing_type` is  ``EVENT_DATA``..
             *   LIN frame in a schedule entry where :any:`LinSchedEntry.type` is ``SPORADIC``
@@ -253,7 +265,8 @@ class Frame(_database_object.DatabaseObject):
 
         *   Set a value at runtime using this property.
 
-            This is needed when you create your own in-memory database (*:memory:*) rather than use a file.
+            This is needed when you create your own in-memory database (*:memory:*) rather than use
+            a file.
             The property does not contain a default in this case,
             so you must set a valid value prior to creating a session.
 
@@ -263,7 +276,8 @@ class Frame(_database_object.DatabaseObject):
             When :any:`Frame.can_ext_id` is set to ``False``,
             this is the standard CAN identifier with a size of 11 bits,
             which results in allowed range of 0-2047.
-            However, the CAN standard disallows identifiers in which the first 7 bits are all recessive,
+            However, the CAN standard disallows identifiers in which the first 7 bits are all
+            recessive,
             so the working range of identifiers is 0-2031.
 
             When :any:`Frame.can_ext_id` is set to ``True``,
@@ -288,7 +302,8 @@ class Frame(_database_object.DatabaseObject):
         Lowercase letters, uppercase letters, numbers,
         and the underscore (_) are valid characters for the short name.
         The space ( ), period (.), and other special characters are not supported within the name.
-        The short name must begin with a letter (uppercase or lowercase) or underscore, and not a number.
+        The short name must begin with a letter (uppercase or lowercase) or underscore, and not
+        a number.
         The short name is limited to 128 characters.
 
         A frame name must be unique for all frames in a cluster.
@@ -324,7 +339,8 @@ class Frame(_database_object.DatabaseObject):
 
         *   Set a value at runtime using this property.
 
-            This is needed when you create your own in-memory database (*:memory:*) rather than use a file.
+            This is needed when you create your own in-memory database (*:memory:*) rather than use
+            a file.
             The property does not contain a default in this case,
             so you must set a valid value prior to creating a session.
         """
@@ -338,7 +354,9 @@ class Frame(_database_object.DatabaseObject):
     @property
     def sigs(self):
         # type: () -> typing.Iterable[_signal.Signal]
-        """list of :any:`Signal<_signal.Signal>`:Get a list of all :any:`Signal<_signal.Signal>` objects in the frame.
+        """List of :any:`Signal<_signal.Signal>` objects in the frame.
+
+        Get a list of all :any:`Signal<_signal.Signal>` objects in the frame.
 
         This property returns a list to all :any:`Signal<_signal.Signal>` objects in the frame,
         including static and dynamic signals and the multiplexer signal.
@@ -351,7 +369,8 @@ class Frame(_database_object.DatabaseObject):
         # type: () -> bool
         """bool: Get or set whether the :any:`Frame.id` property in a CAN cluster is extended.
 
-        The frame identifier represents a standard 11-bit (``False``) or extended 29-bit (``True``) arbitration ID.
+        The frame identifier represents a standard 11-bit (``False``) or extended 29-bit
+        (``True``) arbitration ID.
         """
         return _props.get_frame_can_ext_id(self._handle)
 
@@ -365,7 +384,8 @@ class Frame(_database_object.DatabaseObject):
         # type: () -> constants.FrmCanTiming
         """:any:`FrmCanTiming`: Get or set the CAN frame timing.
 
-        Because this property specifies the behavior of the frame's transfer within the embedded system
+        Because this property specifies the behavior of the frame's transfer within the embedded
+        system
         (for example, a vehicle),
         it describes the transfer between ECUs in the network.
         In the following description,
@@ -427,7 +447,8 @@ class Frame(_database_object.DatabaseObject):
         this property specifies the minimum time between consecutive
         data/remote frames when the event occurs quickly.
         This is also known as the debounce time or minimum interval.
-        The time is measured from the end of previous frame (acknowledgment) to the start of the next frame.
+        The time is measured from the end of previous frame (acknowledgment) to the start of the
+        next frame.
         A time of 0.0 specifies no minimum (back to back frames allowed).
 
         If you are using a FIBEX or AUTOSAR database,
@@ -437,7 +458,8 @@ class Frame(_database_object.DatabaseObject):
         If you are using a CANdb (.dbc) database,
         this property is an optional attribute in the file.
         If NI-XNET finds an attribute named GenMsgCycleTime,
-        that attribute is interpreted as a number of milliseconds and used as the default value of this property.
+        that attribute is interpreted as a number of milliseconds and used as the default value
+        of this property.
         If the CANdb file does not use the GenMsgCycleTime attribute,
         this property uses a default value of 0.1 (100 ms),
         which you can change in your application.
@@ -455,6 +477,7 @@ class Frame(_database_object.DatabaseObject):
 
     @property
     def flex_ray_base_cycle(self):
+        """Get or set the base cycle assignment for this FlexRay frame."""
         return _props.get_frame_flex_ray_base_cycle(self._handle)
 
     @flex_ray_base_cycle.setter
@@ -463,6 +486,7 @@ class Frame(_database_object.DatabaseObject):
 
     @property
     def flex_ray_ch_assign(self):
+        """Get or set the FlexRay channel assignment for this frame."""
         return _props.get_frame_flex_ray_ch_assign(self._handle)
 
     @flex_ray_ch_assign.setter
@@ -471,6 +495,7 @@ class Frame(_database_object.DatabaseObject):
 
     @property
     def flex_ray_cycle_rep(self):
+        """Get or set the cycle-repetition setting for this FlexRay frame."""
         return _props.get_frame_flex_ray_cycle_rep(self._handle)
 
     @flex_ray_cycle_rep.setter
@@ -479,6 +504,7 @@ class Frame(_database_object.DatabaseObject):
 
     @property
     def flex_ray_preamble(self):
+        """Get or set whether this FlexRay frame uses a preamble."""
         return _props.get_frame_flex_ray_preamble(self._handle)
 
     @flex_ray_preamble.setter
@@ -487,6 +513,7 @@ class Frame(_database_object.DatabaseObject):
 
     @property
     def flex_ray_startup(self):
+        """Get or set whether this frame is a FlexRay startup frame."""
         return _props.get_frame_flex_ray_startup(self._handle)
 
     @flex_ray_startup.setter
@@ -495,6 +522,7 @@ class Frame(_database_object.DatabaseObject):
 
     @property
     def flex_ray_sync(self):
+        """Get or set whether this frame is a FlexRay synchronization frame."""
         return _props.get_frame_flex_ray_sync(self._handle)
 
     @flex_ray_sync.setter
@@ -503,6 +531,7 @@ class Frame(_database_object.DatabaseObject):
 
     @property
     def flex_ray_timing_type(self):
+        """Get or set the timing type for this FlexRay frame."""
         return _props.get_frame_flex_ray_timing_type(self._handle)
 
     @flex_ray_timing_type.setter
@@ -511,10 +540,12 @@ class Frame(_database_object.DatabaseObject):
 
     @property
     def flex_ray_in_cyc_rep_enabled(self):
+        """Return whether cycle repetition is enabled for this FlexRay frame."""
         return _props.get_frame_flex_ray_in_cyc_rep_enabled(self._handle)
 
     @property
     def flex_ray_in_cyc_rep_i_ds(self):
+        """Get or set the cycle-repetition identifiers for this FlexRay frame."""
         return _props.get_frame_flex_ray_in_cyc_rep_i_ds(self._handle)
 
     @flex_ray_in_cyc_rep_i_ds.setter
@@ -523,6 +554,7 @@ class Frame(_database_object.DatabaseObject):
 
     @property
     def flex_ray_in_cyc_rep_ch_assigns(self):
+        """Get or set the channel assignments for this frame's cycle repetitions."""
         return _props.get_frame_flex_ray_in_cyc_rep_ch_assigns(self._handle)
 
     @flex_ray_in_cyc_rep_ch_assigns.setter
@@ -532,7 +564,9 @@ class Frame(_database_object.DatabaseObject):
     @property
     def lin_checksum(self):
         # type: () -> constants.FrmLinChecksum
-        """:any:`FrmLinChecksum`: Returns whether the LIN frame transmitted checksum is classic or enhanced.
+        """:any:`FrmLinChecksum`: LIN frame transmitted checksum type.
+
+        Returns whether the LIN frame transmitted checksum is classic or enhanced.
 
         The enhanced checksum considers the protected identifier when it is generated.
 
@@ -565,7 +599,8 @@ class Frame(_database_object.DatabaseObject):
         # type: () -> _signal.Signal
         """:any:`Signal<_signal.Signal>`: Returns a data multiplexer signal object in the frame.
 
-        Use the :any:`Frame.mux_is_muxed` property to determine whether the frame contains a multiplexer signal.
+        Use the :any:`Frame.mux_is_muxed` property to determine whether the frame contains a
+        multiplexer signal.
 
         You can create a data multiplexer signal by creating a signal
         and then setting the :any:`Signal.mux_is_data_mux` property to ``True``.
@@ -584,7 +619,9 @@ class Frame(_database_object.DatabaseObject):
     @property
     def mux_static_signals(self):
         # type: () -> _collection.DbCollection
-        """:any:`DbCollection`: Collection of static :any:`Signal<_signal.Signal>` objects in this frame.
+        """:any:`DbCollection`: Collection of static signals in this frame.
+
+        The collection contains static :any:`Signal<_signal.Signal>` objects.
 
         Static signals are contained in every frame transmitted,
         as opposed to dynamic signals,
@@ -610,7 +647,7 @@ class Frame(_database_object.DatabaseObject):
     @property
     def pdu_properties(self):
         # type: () -> typing.Iterable[types.PduProperties]
-        """list of :any:`PduProperties`: Get or set a list that maps existing PDUs to a frame.
+        """List of :any:`PduProperties`: Get or set a list that maps existing PDUs to a frame.
 
         A mapped PDU is transmitted inside the frame payload when the frame is transmitted.
         You can map one or more PDUs to a frame and one PDU to multiple frames.
@@ -632,31 +669,38 @@ class Frame(_database_object.DatabaseObject):
 
         For CAN and LIN, NI-XNET supports only a one-to-one relationship between frames and PDUs.
         For those interfaces, advanced PDU configuration returns
-        raises an exception when calling :any:`Frame.check_config_status` and when creating a session.
+        raises an exception when calling :any:`Frame.check_config_status` and when creating a
+        session.
         If you do not use advanced PDU configuration,
         you can avoid using PDUs in the database API
         and create signals and subframes directly on a frame.
         """
         handles = _props.get_frame_pdu_refs(self._handle)
-        pdu_tuples = zip(*(handles,
-                           _props.get_frame_pdu_start_bits(self._handle),
-                           _props.get_frame_pdu_update_bits(self._handle)))
-        for (ref, start_bit, update_bit) in pdu_tuples:
+        pdu_tuples = zip(
+            *(
+                handles,
+                _props.get_frame_pdu_start_bits(self._handle),
+                _props.get_frame_pdu_update_bits(self._handle),
+            )
+        )
+        for ref, start_bit, update_bit in pdu_tuples:
             yield types.PduProperties(ref, start_bit, update_bit)
 
     @pdu_properties.setter
     def pdu_properties(self, pdus):
         # type: (typing.Iterable[types.PduProperties]) -> None
-        _props.set_frame_pdu_refs(self._handle,
-                                  list(map(lambda p: p.pdu._handle, pdus)))
-        _props.set_frame_pdu_start_bits(self._handle,
-                                        list(map(operator.attrgetter('start_bit'), pdus)))
-        _props.set_frame_pdu_update_bits(self._handle,
-                                         list(map(operator.attrgetter('update_bit'), pdus)))
+        _props.set_frame_pdu_refs(self._handle, list(map(lambda p: p.pdu._handle, pdus)))
+        _props.set_frame_pdu_start_bits(
+            self._handle, list(map(operator.attrgetter("start_bit"), pdus))
+        )
+        _props.set_frame_pdu_update_bits(
+            self._handle, list(map(operator.attrgetter("update_bit"), pdus))
+        )
 
     @property
     def variable_payload(self):
         # type: () -> bool
+        """Get or set whether this frame has a variable-length payload."""
         # This property is currently not documented in the C API.
         # If/when we have C API documentation, we should add it here too.
         return _props.get_frame_variable_payload(self._handle)

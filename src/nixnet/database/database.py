@@ -1,15 +1,10 @@
+"""Open and manage NI-XNET databases."""
+
 import typing  # NOQA: F401
 import warnings
 
-from nixnet import _cconsts
-from nixnet import _funcs
-from nixnet import _props
-from nixnet import constants
-from nixnet import errors
-
-from nixnet.database import _collection
-from nixnet.database import _database_object
-from nixnet.database import _find_object
+from nixnet import _cconsts, _funcs, _props, constants, errors
+from nixnet.database import _collection, _database_object, _find_object
 
 
 class Database(_database_object.DatabaseObject):
@@ -25,35 +20,48 @@ class Database(_database_object.DatabaseObject):
     Args:
         database_name(str): The database alias or file pathname to open.
     """
+
     def __init__(self, database_name):
         # type: (typing.Text) -> None
+        """Open the database and initialize its cluster collection."""
         self._handle = None  # To satisfy `__del__` in case nxdb_open_database throws
         self._handle = _funcs.nxdb_open_database(database_name)
 
         from nixnet.database import _cluster
+
         self._clusters = _collection.DbCollection(
-            self._handle, constants.ObjectClass.CLUSTER, _cconsts.NX_PROP_DATABASE_CLST_REFS, _cluster.Cluster)
+            self._handle,
+            constants.ObjectClass.CLUSTER,
+            _cconsts.NX_PROP_DATABASE_CLST_REFS,
+            _cluster.Cluster,
+        )
 
     def __del__(self):
+        """Warn if the database is destroyed before it is explicitly closed."""
         if self._handle is not None:
             warnings.warn(
-                'Database was not explicitly closed before it was destructed. '
-                'Resources on the device may still be reserved.',
-                errors.XnetResourceWarning)
+                "Database was not explicitly closed before it was destructed. "
+                "Resources on the device may still be reserved.",
+                errors.XnetResourceWarning,
+            )
 
     def __enter__(self):
+        """Return this database for use as a context manager."""
         return self
 
     def __exit__(self, exception_type, exception_value, traceback):
+        """Close the database when leaving a context manager."""
         self.close()
 
     def __eq__(self, other):
+        """Compare databases by their open database handles."""
         if isinstance(other, self.__class__):
             return self._handle == other._handle
         else:
             return NotImplemented
 
     def __ne__(self, other):
+        """Return whether this database differs from another database."""
         result = self.__eq__(other)
         if result is NotImplemented:
             return result
@@ -61,10 +69,12 @@ class Database(_database_object.DatabaseObject):
             return not result
 
     def __hash__(self):
+        """Return a hash based on the open database handle."""
         return hash(self._handle)
 
     def __repr__(self):
-        return '{}(handle={})'.format(type(self).__name__, self._handle)
+        """Return a representation containing the database handle."""
+        return "{}(handle={})".format(type(self).__name__, self._handle)
 
     def close(self, close_all_refs=False):
         # type: (bool) -> None
@@ -77,7 +87,8 @@ class Database(_database_object.DatabaseObject):
         and close the database independently using ``close_all_refs`` set to ``False``.
         Only the last call to :any:`Database.close` actually closes access to the database.
 
-        .. note:: ``Database.__exit__`` calls :any:`Database.close` with ``close_all_refs`` set to ``False``.
+        .. note:: ``Database.__exit__`` calls :any:`Database.close` with
+            ``close_all_refs`` set to ``False``.
             See examples of this in :ref:`can_dynamic_database_creation_label`
             and :ref:`lin_dynamic_database_creation_label`.
 
@@ -100,17 +111,18 @@ class Database(_database_object.DatabaseObject):
         """
         if self._handle is None:
             warnings.warn(
-                'Attempting to close NI-XNET database but database was already '
-                'closed', errors.XnetResourceWarning)
+                "Attempting to close NI-XNET database but database was already closed",
+                errors.XnetResourceWarning,
+            )
             return
 
         _funcs.nxdb_close_database(self._handle, close_all_refs)
         self._handle = None
 
     def find(
-            self,
-            object_class,  # type: typing.Type[_database_object.DatabaseObject]
-            object_name,  # type: typing.Text
+        self,
+        object_class,  # type: typing.Type[_database_object.DatabaseObject]
+        object_name,  # type: typing.Text
     ):
         # type: (...) -> _database_object.DatabaseObject
         """Finds an object in the database.
@@ -134,7 +146,8 @@ class Database(_database_object.DatabaseObject):
         If not, you must include the :any:`Frame<_frame.Frame>` name as a prefix,
         such as ``myFrameA.mySignal``.
 
-        NI-XNET supports the following subclasses of ``DatabaseObject`` as arguments for ``object_class``:
+        NI-XNET supports the following subclasses of ``DatabaseObject`` as arguments for
+        ``object_class``:
 
         *   :any:`nixnet.database.Cluster<Cluster>`
         *   :any:`nixnet.database.Frame<_frame.Frame>`
@@ -148,11 +161,14 @@ class Database(_database_object.DatabaseObject):
         Args:
             object_class(``DatabaseObject``): The class of the object to find.
             object_name(str): The name of the object to find.
+
         Returns:
             An instance of the found object.
+
         Raises:
             ValueError: Unsupported value provided for argument ``object_class``.
             :any:`XnetError`: The object is not found.
+
         """
         return _find_object.find_object(self._handle, object_class, object_name)  # type: ignore
 
@@ -162,11 +178,13 @@ class Database(_database_object.DatabaseObject):
 
         The file extension must be .xml. If the target file exists, it is overwritten.
 
-        XNET saves to the FIBEX file only features that XNET sessions use to communicate on the network.
+        XNET saves to the FIBEX file only features that XNET sessions use to communicate on the
+        network.
         If the original file was created using non-XNET software,
         the target file may be missing details from the original file.
         For example, NI-XNET supports only linear scaling.
-        If the original FIBEX file used a rational equation that cannot be expressed as a linear scaling,
+        If the original FIBEX file used a rational equation that cannot be expressed as a linear
+        scaling,
         XNET converts this to a linear scaling with factor 1.0 and offset 0.0.
 
         If ``db_filepath`` is empty, the file is saved to the same FIBEX file specified when opened.
@@ -174,7 +192,8 @@ class Database(_database_object.DatabaseObject):
         If opened as an alias, it uses the file path registered for that alias.
 
         Saving a database is not supported under Real-Time (RT),
-        but you can deploy and use a database saved on Windows on a Real-Time (RT) target (refer to `Database.deploy`).
+        but you can deploy and use a database saved on Windows on a Real-Time (RT) target
+        (refer to `Database.deploy`).
 
         Args:
             db_filepath(str): Contains the pathname to the database file or is
@@ -185,6 +204,7 @@ class Database(_database_object.DatabaseObject):
     @property
     def name(self):
         # type: () -> typing.Text
+        """Return the name or alias of the database."""
         return _props.get_database_name(self._handle)  # type: ignore
 
     @property
@@ -207,7 +227,7 @@ class Database(_database_object.DatabaseObject):
     @property
     def show_invalid_from_open(self):
         # type: () -> bool
-        """bool: Show or hide :any:`Frame<_frame.Frame>` and :any:`Signal<_signal.Signal>` objects that are invalid.
+        """bool: Show or hide invalid frames and signals.
 
         After opening a database, this property always is set to ``False``,
         meaning that invalid :any:`Cluster`, :any:`Frame<_frame.Frame>`,
@@ -231,7 +251,8 @@ class Database(_database_object.DatabaseObject):
         and :any:`Signal.check_config_status` methods raise an exception if there is a problem.
         For valid objects, no error is raised.
 
-        :any:`Cluster`, :any:`Frame<_frame.Frame>`, and :any:`Signal<_signal.Signal>` objects that became
+        :any:`Cluster`, :any:`Frame<_frame.Frame>`, and :any:`Signal<_signal.Signal>` objects
+        that became
         invalid after the database is opened are still returned from the
         :any:`Database.clusters`, :any:`Cluster.frames`, and :any:`Frame.mux_static_signals`,
         even if :any:`Database.show_invalid_from_open` is ``False``

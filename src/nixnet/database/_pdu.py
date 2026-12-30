@@ -1,45 +1,50 @@
 import typing  # NOQA: F401
 
-from nixnet import _cconsts
-from nixnet import _errors
-from nixnet import _props
-from nixnet import constants
-
-from nixnet.database import _cluster
-from nixnet.database import _collection
-from nixnet.database import _database_object
-from nixnet.database import _find_object
-from nixnet.database import _frame
-from nixnet.database import _signal
+from nixnet import _cconsts, _errors, _props, constants
+from nixnet.database import (
+    _cluster,
+    _collection,
+    _database_object,
+    _find_object,
+    _frame,
+    _signal,
+)
 
 
 class Pdu(_database_object.DatabaseObject):
-    """Database PDU"""
+    """Database PDU."""
 
-    def __init__(
-            self,
-            **kwargs  # type: int
-    ):
-        # type: (...) -> None
-        if not kwargs or '_handle' not in kwargs:
+    def __init__(self, **kwargs: int) -> None:
+        """Initialize the PDU and its signal and subframe collections."""
+        if not kwargs or "_handle" not in kwargs:
             raise TypeError()
 
-        self._handle = kwargs['_handle']
+        self._handle = kwargs["_handle"]
 
-        from nixnet.database import _signal
-        from nixnet.database import _subframe
+        from nixnet.database import _signal, _subframe
+
         self._signals = _collection.DbCollection(
-            self._handle, constants.ObjectClass.SIGNAL, _cconsts.NX_PROP_PDU_SIG_REFS, _signal.Signal)
+            self._handle,
+            constants.ObjectClass.SIGNAL,
+            _cconsts.NX_PROP_PDU_SIG_REFS,
+            _signal.Signal,
+        )
         self._mux_subframes = _collection.DbCollection(
-            self._handle, constants.ObjectClass.SUBFRAME, _cconsts.NX_PROP_PDU_MUX_SUBFRAME_REFS, _subframe.SubFrame)
+            self._handle,
+            constants.ObjectClass.SUBFRAME,
+            _cconsts.NX_PROP_PDU_MUX_SUBFRAME_REFS,
+            _subframe.SubFrame,
+        )
 
     def __eq__(self, other):
+        """Compare PDUs by their database handles."""
         if isinstance(other, self.__class__):
             return self._handle == other._handle
         else:
             return NotImplemented
 
     def __ne__(self, other):
+        """Return whether this PDU differs from another PDU."""
         result = self.__eq__(other)
         if result is NotImplemented:
             return result
@@ -47,10 +52,12 @@ class Pdu(_database_object.DatabaseObject):
             return not result
 
     def __hash__(self):
+        """Return a hash based on the database handle."""
         return hash(self._handle)
 
     def __repr__(self):
-        return '{}(handle={})'.format(type(self).__name__, self._handle)
+        """Return a representation containing the PDU handle."""
+        return "{}(handle={})".format(type(self).__name__, self._handle)
 
     def check_config_status(self):
         # type: () -> None
@@ -70,9 +77,9 @@ class Pdu(_database_object.DatabaseObject):
         _errors.check_for_error(status_code)
 
     def find(
-            self,
-            object_class,  # type: typing.Type[_database_object.DatabaseObject]
-            object_name,  # type: typing.Text
+        self,
+        object_class,  # type: typing.Type[_database_object.DatabaseObject]
+        object_name,  # type: typing.Text
     ):
         # type: (...) -> _database_object.DatabaseObject
         """Finds an object in the database.
@@ -96,7 +103,8 @@ class Pdu(_database_object.DatabaseObject):
         If not, you must include the :any:`Frame<_frame.Frame>` name as a prefix,
         such as ``myFrameA.mySignal``.
 
-        NI-XNET supports the following subclasses of ``DatabaseObject`` as arguments for ``object_class``:
+        NI-XNET supports the following subclasses of ``DatabaseObject`` as arguments for
+        ``object_class``:
 
         *   :any:`nixnet.database.Cluster<Cluster>`
         *   :any:`nixnet.database.Frame<_frame.Frame>`
@@ -110,11 +118,14 @@ class Pdu(_database_object.DatabaseObject):
         Args:
             object_class(``DatabaseObject``): The class of the object to find.
             object_name(str): The name of the object to find.
+
         Returns:
             An instance of the found object.
+
         Raises:
             ValueError: Unsupported value provided for argument ``object_class``.
             :any:`XnetError`: The object is not found.
+
         """
         return _find_object.find_object(self._handle, object_class, object_name)
 
@@ -130,6 +141,7 @@ class Pdu(_database_object.DatabaseObject):
 
     @property
     def default_payload(self):
+        """Get or set the PDU's default payload."""
         return _props.get_pdu_default_payload(self._handle)
 
     @default_payload.setter
@@ -153,7 +165,7 @@ class Pdu(_database_object.DatabaseObject):
     @property
     def frms(self):
         # type: () -> typing.Iterable[_frame.Frame]
-        """list of :any:`Frame<_frame.Frame>`: Returns a list of all frames to which the PDU is mapped.
+        """List of :any:`Frame<_frame.Frame>` objects to which the PDU is mapped.
 
         A PDU is transmitted within the frames to which it is mapped.
 
@@ -172,7 +184,8 @@ class Pdu(_database_object.DatabaseObject):
         Lowercase letters, uppercase letters, numbers,
         and the underscore (_) are valid characters for the short name.
         The space ( ), period (.), and other special characters are not supported within the name.
-        The short name must begin with a letter (uppercase or lowercase) or underscore, and not a number.
+        The short name must begin with a letter (uppercase or lowercase) or underscore, and not
+        a number.
         The short name is limited to 128 characters.
 
         A PDU name must be unique for all PDUs in a cluster.
@@ -202,7 +215,8 @@ class Pdu(_database_object.DatabaseObject):
 
         *   Set a value at runtime using this property.
 
-            This is needed when you create your own in-memory database (*:memory:*) rather than use a file.
+            This is needed when you create your own in-memory database (*:memory:*) rather than
+            use a file.
             The property does not contain a default in this case,
             so you must set a valid value prior to creating a session.
         """
@@ -240,8 +254,10 @@ class Pdu(_database_object.DatabaseObject):
         """:any:`Signal<_signal.Signal>`: Data multiplexer signal in the PDU.
 
         This property returns the reference to the data multiplexer signal.
-        If data multiplexer is not defined in the PDU, the property raises an :any:`XnetError` exception.
-        Use the :any:`Pdu.mux_is_muxed` property to determine whether the PDU contains a multiplexer signal.
+        If data multiplexer is not defined in the PDU, the property raises an
+        :any:`XnetError` exception.
+        Use the :any:`Pdu.mux_is_muxed` property to determine whether the PDU contains a
+        multiplexer signal.
 
         You can create a data multiplexer signal by creating a signal
         and then setting the :any:`Signal.mux_is_data_mux` property to ``True``.
@@ -260,7 +276,7 @@ class Pdu(_database_object.DatabaseObject):
     @property
     def mux_static_sigs(self):
         # type: () -> typing.Iterable[_signal.Signal]
-        """list of :any:`Signal<_signal.Signal>`: Returns a list of static signals in the PDU.
+        """List of :any:`Signal<_signal.Signal>`: Returns a list of static signals in the PDU.
 
         Returns an list of signal objects in the PDU that do not depend
         on value of the :any:`SubFrame.mux_value` property.
@@ -280,9 +296,10 @@ class Pdu(_database_object.DatabaseObject):
     @property
     def mux_subframes(self):
         # type: () -> _collection.DbCollection
-        """:any:`DbCollection`: Collection of :any:`SubFrame` objects in this PDU.
+        """:any:`DbCollection`: Subframes in this PDU.
 
-        A subframe defines a group of signals transmitted using the same value of the :any:`SubFrame.mux_value`.
+        A subframe defines a group of signals transmitted using the same value of the
+        :any:`SubFrame.mux_value`.
         Only one subframe is transmitted in the PDU at a time.
         """
         return self._mux_subframes

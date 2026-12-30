@@ -1,13 +1,7 @@
 import typing  # NOQA: F401
 
-from nixnet import _cconsts
-from nixnet import _errors
-from nixnet import _props
-from nixnet import constants
-
-from nixnet.database import _database_object
-from nixnet.database import _dbc_attributes
-from nixnet.database import _dbc_signal_value_table
+from nixnet import _cconsts, _errors, _props, constants
+from nixnet.database import _database_object, _dbc_attributes, _dbc_signal_value_table
 
 # workaround to avoid circular imports caused by mypy type annotations
 MYPY = False
@@ -18,27 +12,26 @@ if MYPY:
 
 
 class Signal(_database_object.DatabaseObject):
-    """Database signal"""
+    """Database signal."""
 
-    def __init__(
-            self,
-            **kwargs  # type: int
-    ):
-        # type: (...) -> None
-        if not kwargs or '_handle' not in kwargs:
+    def __init__(self, **kwargs: int) -> None:
+        """Initialize the signal and its DBC value table using the database handle."""
+        if not kwargs or "_handle" not in kwargs:
             raise TypeError()
 
-        self._handle = kwargs['_handle']
+        self._handle = kwargs["_handle"]
         self._dbc_attributes = None  # type: typing.Optional[_dbc_attributes.DbcAttributeCollection]
         self._dbc_signal_value_table = _dbc_signal_value_table.DbcSignalValueTable(self._handle)
 
     def __eq__(self, other):
+        """Compare signals by their database handles."""
         if isinstance(other, self.__class__):
             return self._handle == other._handle
         else:
             return NotImplemented
 
     def __ne__(self, other):
+        """Return whether this signal differs from another signal."""
         result = self.__eq__(other)
         if result is NotImplemented:
             return result
@@ -46,10 +39,12 @@ class Signal(_database_object.DatabaseObject):
             return not result
 
     def __hash__(self):
+        """Return a hash based on the database handle."""
         return hash(self._handle)
 
     def __repr__(self):
-        return '{}(handle={})'.format(type(self).__name__, self._handle)
+        """Return a representation containing the signal handle."""
+        return "{}(handle={})".format(type(self).__name__, self._handle)
 
     def check_config_status(self):
         # type: () -> None
@@ -67,9 +62,12 @@ class Signal(_database_object.DatabaseObject):
         *   The signal is specified using bits outside the frame payload.
         *   The signal overlaps another signal in the frame.
             For example,
-            two multiplexed signals with the same multiplexer value are using the same bit in the frame payload.
-        *   The signal with integer data type (signed or unsigned) is specified with more than 52 bits.
-            This is not allowed due to internal limitation of the double data type that NI-XNET uses for signal values.
+            two multiplexed signals with the same multiplexer value are using the same bit in
+            the frame payload.
+        *   The signal with integer data type (signed or unsigned) is specified with more than
+            52 bits.
+            This is not allowed due to internal limitation of the double data type that NI-XNET
+            uses for signal values.
         *   The frame containing the signal is invalid
             (for example, a CAN frame is defined with more than 8 payload bytes).
 
@@ -84,7 +82,8 @@ class Signal(_database_object.DatabaseObject):
         # type: () -> constants.SigByteOrdr
         """:any:`SigByteOrdr`: Signal byte order in the frame payload.
 
-        This property defines how signal bytes are ordered in the frame payload when the frame is loaded in memory.
+        This property defines how signal bytes are ordered in the frame payload when the frame is
+        loaded in memory.
 
         This property is required.
         If the property does not contain a valid value,
@@ -98,7 +97,8 @@ class Signal(_database_object.DatabaseObject):
             The file formats require a valid value in the text for this property.
         *   Set a value using the nxdbSetProperty function.
 
-            This is needed when you create your own in-memory database (*:memory:*) rather than use a file.
+            This is needed when you create your own in-memory database (*:memory:*) rather than
+            use a file.
             The property does not contain a default in this case,
             so you must set a valid value prior to creating a session.
         """
@@ -128,7 +128,8 @@ class Signal(_database_object.DatabaseObject):
         # type: () -> constants.SigDataType
         """:any:`SigDataType`: Get or set the signal data type.
 
-        This property determines how the bits of a signal in a frame must be interpreted to build a value.
+        This property determines how the bits of a signal in a frame must be interpreted to
+        build a value.
 
         This property is required.
         If the property does not contain a valid value,
@@ -142,7 +143,8 @@ class Signal(_database_object.DatabaseObject):
             The file formats require a valid value in the text for this property.
         *   Set a value at runtime using this property.
 
-            This is needed when you create your own in-memory database (*:memory:*) rather than use a file.
+            This is needed when you create your own in-memory database (*:memory:*) rather than
+            use a file.
             The property does not contain a default in this case,
             so you must set a valid value prior to creating a session.
         """
@@ -182,7 +184,8 @@ class Signal(_database_object.DatabaseObject):
         and the result is used for the frame transmit.
 
         For all three signal input sessions,
-        this property is returned for each signal when reading a session prior to receiving the first frame.
+        this property is returned for each signal when reading a session prior to receiving the
+        first frame.
 
         For more information about when this property is used,
         refer to the discussion of read and write for each session mode.
@@ -199,9 +202,11 @@ class Signal(_database_object.DatabaseObject):
         # type: () -> _frame.Frame
         """:any:`Frame<_frame.Frame>`: Returns the signal parent frame object.
 
-        The parent frame is defined when the signal object is created. You cannot change it afterwards.
+        The parent frame is defined when the signal object is created. You cannot change it
+        afterwards.
         """
         from nixnet.database import _frame  # NOQA: F811
+
         ref = _props.get_signal_frame_ref(self._handle)
         return _frame.Frame(_handle=ref)
 
@@ -243,7 +248,8 @@ class Signal(_database_object.DatabaseObject):
         Lowercase letters, uppercase letters, numbers,
         and the underscore (_) are valid characters for the short name.
         The space ( ), period (.), and other special characters are not supported within the name.
-        The short name must begin with a letter (uppercase or lowercase) or underscore, and not a number.
+        The short name must begin with a letter (uppercase or lowercase) or underscore, and not
+        a number.
         The short name is limited to 128 characters.
 
         A signal name must be unique for all signals in a frame.
@@ -268,7 +274,8 @@ class Signal(_database_object.DatabaseObject):
         the name is <frame-name>.<signal-name>.
 
         You can pass the name to the `find` function to retrieve the reference to the object,
-        while the single name is not guaranteed success in `find` because it may be not unique in the cluster.
+        while the single name is not guaranteed success in `find` because it may be not unique
+        in the cluster.
         """
         return _props.get_signal_name_unique_to_cluster(self._handle)
 
@@ -298,7 +305,8 @@ class Signal(_database_object.DatabaseObject):
             The file formats require a valid value in the text for this property.
         *   Set a value at runtime using this property.
 
-            This is needed when you create your own in-memory database (*:memory:*) rather than use a file.
+            This is needed when you create your own in-memory database (*:memory:*) rather than
+            use a file.
             The property does not contain a default in this case,
             so you must set a valid value prior to creating a session.
         """
@@ -318,6 +326,7 @@ class Signal(_database_object.DatabaseObject):
         You cannot change it afterwards.
         """
         from nixnet.database import _pdu  # NOQA: F811
+
         ref = _props.get_signal_pdu_ref(self._handle)
         return _pdu.Pdu(_handle=ref)
 
@@ -387,7 +396,8 @@ class Signal(_database_object.DatabaseObject):
 
         *   Set a value at runtime using this property.
 
-            This is needed when you create your own in-memory database (*:memory:*) rather than use a file.
+            This is needed when you create your own in-memory database (*:memory:*) rather than
+            use a file.
             The property does not contain a default in this case,
             so you must set a valid value prior to creating a session.
         """
@@ -425,16 +435,19 @@ class Signal(_database_object.DatabaseObject):
         Dynamic signals with a different multiplexer value
         (defined in a different subframe)
         can share bits in the frame payload.
-        The multiplexer signal value determines which dynamic signals are transmitted in the given frame.
+        The multiplexer signal value determines which dynamic signals are transmitted in the
+        given frame.
 
         To define dynamic signals in the frame transmitted with a given multiplexer value,
-        you first must create a subframe in this frame and set the multiplexer value in the subframe.
+        you first must create a subframe in this frame and set the multiplexer value in the
+        subframe.
         Then you must create dynamic signals using
         :any:`SubFrame.dyn_signals` to create child signals of this subframe.
 
         Multiplexer signals may not overlap other static or dynamic signals in the frame.
 
-        Dynamic signals may overlap other dynamic signals when they have a different multiplexer value.
+        Dynamic signals may overlap other dynamic signals when they have a different multiplexer
+        value.
 
         A frame may contain only one multiplexer signal.
 
@@ -481,7 +494,8 @@ class Signal(_database_object.DatabaseObject):
         multiplexer signal when this dynamic signal is transmitted in the frame.
 
         The multiplexer value is determined in the subframe.
-        All dynamic signals that are children of the same subframe object use the same multiplexer value.
+        All dynamic signals that are children of the same subframe object use the same
+        multiplexer value.
 
         Dynamic signals with the same multiplexer value may not overlap each other,
         the multiplexer signal, or static signals.
@@ -501,6 +515,7 @@ class Signal(_database_object.DatabaseObject):
             :any:`XnetError`: The signal does not have a subframe parent.
         """
         from nixnet.database import _subframe  # NOQA: F811
+
         ref = _props.get_signal_mux_subfrm_ref(self._handle)
         if ref == 0:
             _errors.raise_xnet_error(_cconsts.NX_ERR_FRAME_NOT_FOUND)

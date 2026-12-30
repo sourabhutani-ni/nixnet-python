@@ -1,35 +1,28 @@
 import typing  # NOQA: F401
 
-from nixnet import _cconsts
-from nixnet import _errors
-from nixnet import _props
-from nixnet import constants
-
-from nixnet.database import _database_object
-from nixnet.database import _frame
-from nixnet.database import _lin_sched
+from nixnet import _cconsts, _errors, _props, constants
+from nixnet.database import _database_object, _frame, _lin_sched
 
 
 class LinSchedEntry(_database_object.DatabaseObject):
-    """Database LIN schedule entry"""
+    """Database LIN schedule entry."""
 
-    def __init__(
-            self,
-            **kwargs  # type: int
-    ):
-        # type: (...) -> None
-        if not kwargs or '_handle' not in kwargs:
+    def __init__(self, **kwargs: int) -> None:
+        """Initialize the LIN schedule entry using its database handle."""
+        if not kwargs or "_handle" not in kwargs:
             raise TypeError()
 
-        self._handle = kwargs['_handle']
+        self._handle = kwargs["_handle"]
 
     def __eq__(self, other):
+        """Compare LIN schedule entries by their database handles."""
         if isinstance(other, self.__class__):
             return self._handle == other._handle
         else:
             return NotImplemented
 
     def __ne__(self, other):
+        """Return whether this entry differs from another LIN schedule entry."""
         result = self.__eq__(other)
         if result is NotImplemented:
             return result
@@ -37,22 +30,26 @@ class LinSchedEntry(_database_object.DatabaseObject):
             return not result
 
     def __hash__(self):
+        """Return a hash based on the database handle."""
         return hash(self._handle)
 
     def __repr__(self):
-        return '{}(handle={})'.format(type(self).__name__, self._handle)
+        """Return a representation containing the schedule entry handle."""
+        return "{}(handle={})".format(type(self).__name__, self._handle)
 
     @property
     def collision_res_sched(self):
         # type: () -> typing.Optional[_lin_sched.LinSched]
-        """:any:`LinSched`: Get or set a LIN schedule that resolves a collision for this event-triggered entry.
+        """:any:`LinSched`: Get or set the collision-resolution schedule for this entry.
 
         This property applies only when :any:`LinSchedEntry.type` is ``EVENT_TRIGGERED``.
         When a collision occurs for the event-triggered entry in this schedule,
-        the master must switch to the collision resolving schedule to transfer the unconditional frames successfully.
+        the master must switch to the collision resolving schedule to transfer the unconditional
+        frames successfully.
 
         Raises:
-            :any:`XnetError`: The property requires that :any:`LinSchedEntry.type` be set to ``EVENT_TRIGGERED``.
+            :any:`XnetError`: The property requires that :any:`LinSchedEntry.type` be set to
+                ``EVENT_TRIGGERED``.
         """
         handle = _props.get_lin_sched_entry_collision_res_sched(self._handle)
         if handle == 0:
@@ -68,9 +65,11 @@ class LinSchedEntry(_database_object.DatabaseObject):
     @property
     def delay(self):
         # type: () -> float
-        """float: Get or set the time from the start of this entry (slot) to the start of the next entry.
+        """float: Get or set the delay until the next entry starts.
 
-        The property uses a float value in seconds, with the fractional part used for milliseconds or microseconds.
+        The delay is measured from the start of this entry (slot) to the start of the next entry.
+        It uses a float value in seconds, with the fractional part used for milliseconds or
+        microseconds.
         """
         return _props.get_lin_sched_entry_delay(self._handle)
 
@@ -88,7 +87,8 @@ class LinSchedEntry(_database_object.DatabaseObject):
 
         This property applies only when :any:`LinSchedEntry.type` is ``EVENT_TRIGGERED``.
         This identifier is for the event triggered entry itself,
-        and the first payload byte is for the protected identifier of the contained unconditional frame.
+        and the first payload byte is for the protected identifier of the contained
+        unconditional frame.
         """
         return _props.get_lin_sched_entry_event_id(self._handle)
 
@@ -100,7 +100,9 @@ class LinSchedEntry(_database_object.DatabaseObject):
     @property
     def frames(self):
         # type: () -> typing.Iterable[_frame.Frame]
-        """list of :any:`Frame<_frame.Frame>`: Get or set a list of frames for this LIN schedule entry.
+        """List of :any:`Frame<_frame.Frame>` objects scheduled by this entry.
+
+        Get or set the frames for this LIN schedule entry.
 
         If :any:`LinSchedEntry.type` is ``UNCONDITIONAL``,
         this list contains one frame,
@@ -133,7 +135,8 @@ class LinSchedEntry(_database_object.DatabaseObject):
         Lowercase letters, uppercase letters, numbers,
         and the underscore (_) are valid characters for the short name.
         The space ( ), period (.), and other special characters are not supported within the name.
-        The short name must begin with a letter (uppercase or lowercase) or underscore, and not a number.
+        The short name must begin with a letter (uppercase or lowercase) or underscore, and not
+        a number.
         The short name is limited to 128 characters.
 
         A schedule entry name must be unique for all entries in the same schedule.
@@ -178,7 +181,8 @@ class LinSchedEntry(_database_object.DatabaseObject):
         """:any:`LinSchedEntryType`: Get or set the LIN schedule entry type.
 
         All frames that contain a payload are ``UNCONDITIONAL``.
-        The LIN schedule entry type determines the mechanism for transferring frames in this entry (slot).
+        The LIN schedule entry type determines the mechanism for transferring frames in this
+        entry (slot).
         """
         return constants.LinSchedEntryType(_props.get_lin_sched_entry_type(self._handle))
 
@@ -190,12 +194,14 @@ class LinSchedEntry(_database_object.DatabaseObject):
     @property
     def nc_ff_data_bytes(self):
         # type: () -> typing.Iterable[int]
-        """list of int: Get or set a list of 8 ints containing raw data for LIN node configuration.
+        """List of int: Get or set a list of 8 ints containing raw data for LIN node configuration.
 
         Node configuration defines a set of services used to configure slave nodes in the cluster.
         Every service has a specific set of parameters coded in this int list.
-        In the LDF, file those parameters are stored, for example, in the node (ECU) or the frame object.
-        NI-XNET LDF reader composes those parameters to the byte values like they are sent on the bus.
+        In the LDF, file those parameters are stored, for example, in the node (ECU) or the frame
+        object.
+        NI-XNET LDF reader composes those parameters to the byte values like they are sent on
+        the bus.
         The LIN specification document describes the node configuration services
         and the mapping of the parameters to the free format bytes.
 

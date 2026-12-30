@@ -1,3 +1,5 @@
+"""Database objects and helpers for working with NI-XNET databases."""
+
 from nixnet.database._cluster import Cluster
 from nixnet.database._database_object import DatabaseObject
 from nixnet.database._ecu import Ecu
@@ -9,7 +11,6 @@ from nixnet.database._signal import Signal
 from nixnet.database._subframe import SubFrame
 from nixnet.database.database import Database
 
-
 __all__ = [
     "Cluster",
     "Database",
@@ -20,4 +21,5 @@ __all__ = [
     "LinSchedEntry",
     "Pdu",
     "Signal",
-    "SubFrame"]
+    "SubFrame",
+]

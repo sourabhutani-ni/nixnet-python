@@ -1,43 +1,37 @@
 import typing  # NOQA: F401
 
-from nixnet import _cconsts
-from nixnet import _errors
-from nixnet import _props
-from nixnet import constants
-
-from nixnet.database import _cluster
-from nixnet.database import _collection
-from nixnet.database import _database_object
-from nixnet.database import _find_object
+from nixnet import _cconsts, _errors, _props, constants
+from nixnet.database import _cluster, _collection, _database_object, _find_object
 
 
 class LinSched(_database_object.DatabaseObject):
-    """Database LIN schedule"""
+    """Database LIN schedule."""
 
-    def __init__(
-            self,
-            **kwargs  # type: int
-    ):
-        # type: (...) -> None
-        if not kwargs or '_handle' not in kwargs:
+    def __init__(self, **kwargs: int) -> None:
+        """Initialize the LIN schedule using its database handle."""
+        if not kwargs or "_handle" not in kwargs:
             raise TypeError()
 
-        self._handle = kwargs['_handle']
+        self._handle = kwargs["_handle"]
 
         from nixnet.database import _lin_sched_entry
+
         self._entries = _collection.DbCollection(
             self._handle,
             constants.ObjectClass.LIN_SCHED_ENTRY,
             _cconsts.NX_PROP_LIN_SCHED_ENTRIES,
-            _lin_sched_entry.LinSchedEntry)
+            _lin_sched_entry.LinSchedEntry,
+        )
 
     def __eq__(self, other):
+        """Compare LIN schedules by their database handles."""
         if isinstance(other, self.__class__):
             return self._handle == other._handle
         else:
             return NotImplemented
 
     def __ne__(self, other):
+        """Return whether this LIN schedule differs from another schedule."""
         result = self.__eq__(other)
         if result is NotImplemented:
             return result
@@ -45,10 +39,12 @@ class LinSched(_database_object.DatabaseObject):
             return not result
 
     def __hash__(self):
+        """Return a hash based on the database handle."""
         return hash(self._handle)
 
     def __repr__(self):
-        return '{}(handle={})'.format(type(self).__name__, self._handle)
+        """Return a representation containing the schedule handle."""
+        return "{}(handle={})".format(type(self).__name__, self._handle)
 
     def check_config_status(self):
         # type: () -> None
@@ -68,9 +64,9 @@ class LinSched(_database_object.DatabaseObject):
         _errors.check_for_error(status_code)
 
     def find(
-            self,
-            object_class,  # type: typing.Type[_database_object.DatabaseObject]
-            object_name,  # type: typing.Text
+        self,
+        object_class,  # type: typing.Type[_database_object.DatabaseObject]
+        object_name,  # type: typing.Text
     ):
         # type: (...) -> _database_object.DatabaseObject
         """Finds an object in the database.
@@ -94,7 +90,8 @@ class LinSched(_database_object.DatabaseObject):
         If not, you must include the :any:`Frame<_frame.Frame>` name as a prefix,
         such as ``myFrameA.mySignal``.
 
-        NI-XNET supports the following subclasses of ``DatabaseObject`` as arguments for ``object_class``:
+        NI-XNET supports the following subclasses of ``DatabaseObject`` as arguments for
+        ``object_class``:
 
         *   :any:`nixnet.database.Cluster<Cluster>`
         *   :any:`nixnet.database.Frame<_frame.Frame>`
@@ -108,11 +105,14 @@ class LinSched(_database_object.DatabaseObject):
         Args:
             object_class(``DatabaseObject``): The class of the object to find.
             object_name(str): The name of the object to find.
+
         Returns:
             An instance of the found object.
+
         Raises:
             ValueError: Unsupported value provided for argument ``object_class``.
             :any:`XnetError`: The object is not found.
+
         """
         return _find_object.find_object(self._handle, object_class, object_name)
 
@@ -146,7 +146,8 @@ class LinSched(_database_object.DatabaseObject):
         """:any:`DbCollection`: Collection of :any:`LinSchedEntry` for this LIN schedule.
 
         The position of each entry in this collection specifies the position in the schedule.
-        The database file and/or the order that you create entries at runtime determine the position.
+        The database file and/or the order that you create entries at runtime determine the
+        position.
         """
         return self._entries
 
@@ -159,7 +160,8 @@ class LinSched(_database_object.DatabaseObject):
         and the underscore (_) are valid characters for the short name.
         The space ( ), period (.),
         and other special characters are not supported within the name.
-        The short name must begin with a letter (uppercase or lowercase) or underscore, and not a number.
+        The short name must begin with a letter (uppercase or lowercase) or underscore, and not
+        a number.
         The short name is limited to 128 characters.
 
         A schedule name must be unique for all schedules in a cluster.
