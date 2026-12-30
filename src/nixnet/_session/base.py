@@ -2,29 +2,21 @@ import ctypes  # type: ignore
 import typing  # NOQA: F401
 import warnings
 
-from nixnet import _ctypedefs
-from nixnet import _errors
-from nixnet import _funcs
-from nixnet import _props
-from nixnet import _utils
-from nixnet import constants
-from nixnet import errors
+from nixnet import _ctypedefs, _errors, _funcs, _props, _utils, constants, errors
 from nixnet import types  # NOQA: F401
-
-from nixnet._session import intf as session_intf
-from nixnet._session import j1939 as session_j1939
+from nixnet._session import intf as session_intf, j1939 as session_j1939
 
 
 class SessionBase(object):
     """Session base object."""
 
     def __init__(
-            self,
-            database_name,  # type: typing.Text
-            cluster_name,  # type: typing.Text
-            list,  # type: typing.Text
-            interface_name,  # type: typing.Text
-            mode,  # type: constants.CreateSessionMode
+        self,
+        database_name,  # type: typing.Text
+        cluster_name,  # type: typing.Text
+        list,  # type: typing.Text
+        interface_name,  # type: typing.Text
+        mode,  # type: constants.CreateSessionMode
     ):
         # type: (...) -> None
         """Create an XNET session at run time using named references to database objects.
@@ -58,30 +50,38 @@ class SessionBase(object):
             A session base object.
         """
         self._handle = None  # To satisfy `__del__` in case nx_create_session throws
-        self._handle = _funcs.nx_create_session(database_name, cluster_name, list, interface_name, mode)
+        self._handle = _funcs.nx_create_session(
+            database_name, cluster_name, list, interface_name, mode
+        )
         self._intf = session_intf.Interface(self._handle)
         self._j1939 = session_j1939.J1939(self._handle)
 
     def __del__(self):
+        """Warn if the session is not explicitly closed."""
         if self._handle is not None:
             warnings.warn(
-                'Session was not explicitly closed before it was destructed. '
-                'Resources on the device may still be reserved.',
-                errors.XnetResourceWarning)
+                "Session was not explicitly closed before it was destructed. "
+                "Resources on the device may still be reserved.",
+                errors.XnetResourceWarning,
+            )
 
     def __enter__(self):
+        """Return this session for use as a context manager."""
         return self
 
     def __exit__(self, exception_type, exception_value, traceback):
+        """Close the session when leaving a context."""
         self.close()
 
     def __eq__(self, other):
+        """Compare sessions by their handles."""
         if isinstance(other, self.__class__):
             return self._handle == typing.cast(SessionBase, other)._handle
         else:
             return NotImplemented
 
     def __ne__(self, other):
+        """Return whether this session differs from another session."""
         result = self.__eq__(other)
         if result is NotImplemented:
             return result
@@ -89,11 +89,13 @@ class SessionBase(object):
             return not result
 
     def __hash__(self):
+        """Return the hash of the session handle."""
         return hash(self._handle)
 
     def __repr__(self):
         # type: () -> typing.Text
-        return '{}(handle={})'.format(type(self).__name__, self._handle)
+        """Return a representation containing the session type and handle."""
+        return "{}(handle={})".format(type(self).__name__, self._handle)
 
     def close(self):
         # type: () -> None
@@ -115,8 +117,9 @@ class SessionBase(object):
         """
         if self._handle is None:
             warnings.warn(
-                'Attempting to close NI-XNET session but session was already '
-                'closed', errors.XnetResourceWarning)
+                "Attempting to close NI-XNET session but session was already closed",
+                errors.XnetResourceWarning,
+            )
             return
 
         _funcs.nx_clear(self._handle)
@@ -238,7 +241,8 @@ class SessionBase(object):
             self._handle,  # type: ignore
             constants.Condition.TRANSMIT_COMPLETE,
             0,
-            timeout)
+            timeout,
+        )
 
     def wait_for_intf_communicating(self, timeout=10):
         # type: (float) -> None
@@ -265,7 +269,8 @@ class SessionBase(object):
             self._handle,  # type: ignore
             constants.Condition.INTF_COMMUNICATING,
             0,
-            timeout)
+            timeout,
+        )
 
     def wait_for_intf_remote_wakeup(self, timeout=10):
         # type: (float) -> None
@@ -291,7 +296,8 @@ class SessionBase(object):
             self._handle,  # type: ignore
             constants.Condition.INTF_REMOTE_WAKEUP,
             0,
-            timeout)
+            timeout,
+        )
 
     def connect_terminals(self, source, destination):
         # type: (typing.Text, typing.Text) -> None
@@ -368,7 +374,8 @@ class SessionBase(object):
         _funcs.nx_write_state(
             self._handle,  # type: ignore
             constants.WriteState.LIN_SCHEDULE_CHANGE,
-            _ctypedefs.u32(sched_index))
+            _ctypedefs.u32(sched_index),
+        )
 
     def change_lin_diagnostic_schedule(self, schedule):
         # type: (constants.LinDiagnosticSchedule) -> None
@@ -384,7 +391,8 @@ class SessionBase(object):
         _funcs.nx_write_state(
             self._handle,  # type: ignore
             constants.WriteState.LIN_DIAGNOSTIC_SCHEDULE_CHANGE,
-            _ctypedefs.u32(schedule.value))
+            _ctypedefs.u32(schedule.value),
+        )
 
     @property
     def time_current(self):
@@ -396,7 +404,8 @@ class SessionBase(object):
             self._handle,  # type: ignore
             constants.ReadState.TIME_CURRENT,
             state_size,
-            ctypes.pointer(state_value_ctypes))
+            ctypes.pointer(state_value_ctypes),
+        )
         time = state_value_ctypes.value
         return time
 
@@ -410,7 +419,8 @@ class SessionBase(object):
             self._handle,  # type: ignore
             constants.ReadState.TIME_START,
             state_size,
-            ctypes.pointer(state_value_ctypes))
+            ctypes.pointer(state_value_ctypes),
+        )
         time = state_value_ctypes.value
         if time == 0:
             # The interface is not communicating.
@@ -431,7 +441,8 @@ class SessionBase(object):
             self._handle,  # type: ignore
             constants.ReadState.TIME_COMMUNICATING,
             state_size,
-            ctypes.pointer(state_value_ctypes))
+            ctypes.pointer(state_value_ctypes),
+        )
         time = state_value_ctypes.value
         if time == 0:
             # The interface is not communicating.
@@ -448,35 +459,38 @@ class SessionBase(object):
             self._handle,  # type: ignore
             constants.ReadState.SESSION_INFO,
             state_size,
-            ctypes.pointer(state_value_ctypes))
+            ctypes.pointer(state_value_ctypes),
+        )
         state = state_value_ctypes.value
         return constants.SessionInfoState(state)
 
     @property
     def can_comm(self):
         # type: () -> types.CanComm
-        """:any:`nixnet.types.CanComm`: CAN Communication state"""
+        """:any:`nixnet.types.CanComm`: CAN Communication state."""
         state_value_ctypes = _ctypedefs.u32()
         state_size = ctypes.sizeof(state_value_ctypes)
         _funcs.nx_read_state(
             self._handle,  # type: ignore
             constants.ReadState.CAN_COMM,
             state_size,
-            ctypes.pointer(state_value_ctypes))
+            ctypes.pointer(state_value_ctypes),
+        )
         bitfield = state_value_ctypes.value
         return _utils.parse_can_comm_bitfield(bitfield)
 
     @property
     def lin_comm(self):
         # type: () -> types.LinComm
-        """:any:`nixnet.types.LinComm`: LIN Communication state"""
+        """:any:`nixnet.types.LinComm`: LIN Communication state."""
         state_value_ctypes = (_ctypedefs.u32 * 2)()  # type: ignore
         state_size = ctypes.sizeof(state_value_ctypes)
         _funcs.nx_read_state(
             self._handle,  # type: ignore
             constants.ReadState.LIN_COMM,
             state_size,
-            ctypes.pointer(state_value_ctypes))
+            ctypes.pointer(state_value_ctypes),
+        )
         first = state_value_ctypes[0].value
         second = state_value_ctypes[1].value
         return _utils.parse_lin_comm_bitfield(first, second)
@@ -499,35 +513,37 @@ class SessionBase(object):
             self._handle,  # type: ignore
             constants.ReadState.SESSION_INFO,
             state_size,
-            ctypes.pointer(state_value_ctypes))
+            ctypes.pointer(state_value_ctypes),
+        )
         _errors.check_for_error(fault)
 
     @property
     def intf(self):
         # type: () -> session_intf.Interface
-        """:any:`nixnet._session.intf.Interface`: Returns the Interface configuration object for the session."""
+        """:any:`nixnet._session.intf.Interface`: Interface configuration for the session."""
         return self._intf
 
     @property
     def j1939(self):
         # type: () -> session_j1939.J1939
-        """:any:`nixnet._session.j1939.J1939`: Returns the J1939 configuration object for the session."""
+        """:any:`nixnet._session.j1939.J1939`: J1939 configuration for the session."""
         return self._j1939
 
     @property
     def application_protocol(self):
         # type: () -> constants.AppProtocol
-        """:any:`nixnet._enums.AppProtocol`: This property returns the application protocol that the session uses.
+        """:any:`nixnet._enums.AppProtocol`: Application protocol used by the session.
 
         The database used with the session determines the application protocol.
         """
         return constants.AppProtocol(
-            _props.get_session_application_protocol(self._handle))  # type: ignore
+            _props.get_session_application_protocol(self._handle)  # type: ignore
+        )
 
     @property
     def auto_start(self):
         # type: () -> bool
-        """bool: Automatically starts the output session on the first call to the appropriate write function.
+        """bool: Automatically starts output sessions on the first write.
 
         For input sessions, start always is performed within the first call to
         the appropriate read function (if not already started using
@@ -569,17 +585,16 @@ class SessionBase(object):
     @property
     def mode(self):
         # type: () -> constants.CreateSessionMode
-        """:any:`nixnet._enums.CreateSessionMode`: This property returns the mode associated with the session.
+        """:any:`nixnet._enums.CreateSessionMode`: Session creation mode.
 
         For more information, refer to :any:`nixnet._enums.CreateSessionMode`.
         """
-        return constants.CreateSessionMode(
-            _props.get_session_mode(self._handle))  # type: ignore
+        return constants.CreateSessionMode(_props.get_session_mode(self._handle))  # type: ignore
 
     @property
     def num_pend(self):
         # type: () -> int
-        """int: This property returns the number of values (frames or signals) pending for the session.
+        """int: Number of frame or signal values pending for the session.
 
         For input sessions, this is the number of frame/signal values available
         to the appropriate read function. If you call the appropriate read
@@ -607,7 +622,7 @@ class SessionBase(object):
     @property
     def num_unused(self):
         # type: () -> int
-        """int: This property returns the number of values (frames or signals) unused for the session.
+        """int: Number of unused frame or signal values for the session.
 
         If you get this property prior to starting the session, it provides the
         size of the underlying queue(s). Contrary to the Queue Size property,
@@ -643,9 +658,8 @@ class SessionBase(object):
     @property
     def protocol(self):
         # type: () -> constants.Protocol
-        """:any:`nixnet._enums.Protocol`: This property returns the protocol that the interface in the session uses."""
-        return constants.Protocol(
-            _props.get_session_protocol(self._handle))  # type: ignore
+        """:any:`nixnet._enums.Protocol`: Protocol used by the session interface."""
+        return constants.Protocol(_props.get_session_protocol(self._handle))  # type: ignore
 
     @property
     def queue_size(self):

@@ -2,25 +2,28 @@
 
 import six
 
-from nixnet import _props
-from nixnet import constants
+from nixnet import _props, constants
 from nixnet.database import _frame
 
 
 class Interface(object):
-    '''Interface configuration for a session'''
+    """Interface configuration for a session."""
 
     def __init__(self, handle):
         # type: (int) -> None
+        """Initialize the interface with a session handle."""
         self._handle = handle
 
     def __repr__(self):
-        return '{}(handle={})'.format(type(self).__name__, self._handle)
+        """Return a representation of the interface."""
+        return "{}(handle={})".format(type(self).__name__, self._handle)
 
     def __str__(self):
+        """Return the interface name."""
         return self._name
 
     def __eq__(self, other):
+        """Compare the interface with another interface or name."""
         if isinstance(other, self.__class__):
             return self._name == other._name
         elif isinstance(other, six.string_types):
@@ -29,6 +32,7 @@ class Interface(object):
             return NotImplemented
 
     def __ne__(self, other):
+        """Return whether the interface differs from another interface or name."""
         result = self.__eq__(other)
         if result is NotImplemented:
             return result
@@ -38,7 +42,7 @@ class Interface(object):
     @property
     def baud_rate(self):
         # type: () -> int
-        '''int: CAN, FlexRay, or LIN interface baud rate.
+        """int: CAN, FlexRay, or LIN interface baud rate.
 
         The default value for this interface property is the same as the
         cluster's baud rate in the database. Your application can set this
@@ -58,7 +62,7 @@ class Interface(object):
 
         When the upper nibble (0xF0000000) is clear, you can set only baud
         rates within the LIN-specified range (2400 to 20000) for the interface.
-        '''
+        """
         return _props.get_session_intf_baud_rate64(self._handle)
 
     @baud_rate.setter
@@ -69,11 +73,11 @@ class Interface(object):
     @property
     def bus_err_to_in_strm(self):
         # type: () -> bool
-        '''bool: Bus Error Frames to Input Stream?
+        """bool: Bus Error Frames to Input Stream?
 
         Specifies whether the hardware should place a CAN or LIN bus error
         frame into the Stream Input queue after it is generated.
-        '''
+        """
         return _props.get_session_intf_bus_err_to_in_strm(self._handle)
 
     @bus_err_to_in_strm.setter
@@ -84,7 +88,7 @@ class Interface(object):
     @property
     def echo_tx(self):
         # type: () -> bool
-        '''bool: Echo Transmit?
+        """bool: Echo Transmit?
 
         Determines whether Frame Input or Signal Input sessions contain frames
         that the interface transmits.
@@ -101,7 +105,7 @@ class Interface(object):
            the frame transmit is complete. If there are bus problems (for
            example, no listener) such that the frame did not transmit, the
            frame is not received.
-        '''
+        """
         return _props.get_session_intf_echo_tx(self._handle)
 
     @echo_tx.setter
@@ -112,7 +116,7 @@ class Interface(object):
     @property
     def out_strm_list(self):
         # type: () -> typing.Iterable[_frame.Frame]
-        '''Output Stream List.
+        """Output Stream List.
 
         The Output Stream List property provides a list of frames for use with
         the replay feature (:any:`out_strm_timng` property set to
@@ -133,7 +137,7 @@ class Interface(object):
         Interface:Output Stream List By ID instead of this property.
 
         .. note:: Only CAN and LIN interfaces currently support this property.
-        '''
+        """
         for ref in _props.get_session_intf_out_strm_list(self._handle):
             yield _frame.Frame(_handle=ref)
 
@@ -146,7 +150,7 @@ class Interface(object):
     @property
     def out_strm_list_by_id(self):
         # type: () -> typing.Iterable[int]
-        '''int: Output Stream List by Frame Identifier.
+        """int: Output Stream List by Frame Identifier.
 
         Provide a list of frames for use with the replay feature
         Interface:Output Stream Timing property.
@@ -165,7 +169,7 @@ class Interface(object):
         IDs (0-63).
 
         See also :any:`Interface.out_strm_list`.
-        '''
+        """
         for id in _props.get_session_intf_can_out_strm_list_by_id(self._handle):
             yield id
 
@@ -177,7 +181,7 @@ class Interface(object):
     @property
     def out_strm_timng(self):
         # type: () -> constants.OutStrmTimng
-        ''':any:`nixnet._enums.OutStrmTimng`: Output Stream Timing.
+        """:any:`nixnet._enums.OutStrmTimng`: Output Stream Timing.
 
         The Output Stream Timing property configures how the hardware transmits
         frames queued using a Frame Output Stream session.
@@ -185,7 +189,7 @@ class Interface(object):
         See also :any:`Interface.out_strm_list`.
 
         .. note:: Only CAN and LIN interfaces currently support this property.
-        '''
+        """
         return constants.OutStrmTimng(_props.get_session_intf_out_strm_timng(self._handle))
 
     @out_strm_timng.setter
@@ -196,7 +200,7 @@ class Interface(object):
     @property
     def start_trig_to_in_strm(self):
         # type: () -> bool
-        '''bool: Start Trigger Frames to Input Stream?
+        """bool: Start Trigger Frames to Input Stream?
 
         Configures the hardware to place a start trigger frame into the Stream
         Input queue after it is generated. A Start Trigger frame is generated
@@ -204,7 +208,7 @@ class Interface(object):
 
         The start trigger frame is especially useful if you plan to log and
         replay CAN data.
-        '''
+        """
         return _props.get_session_intf_start_trig_to_in_strm(self._handle)
 
     @start_trig_to_in_strm.setter
@@ -214,17 +218,17 @@ class Interface(object):
 
     def set_can_ext_tcvr_config(self, value):
         # type: (int) -> None
-        '''Configure XS series CAN hardware to communicate properly with your external transceiver.
+        """Configure XS series CAN hardware to communicate properly with your external transceiver.
 
         Args:
             value(int): Bitfield
-        '''
+        """
         _props.set_session_intf_can_ext_tcvr_config(self._handle, value)
 
     @property
     def can_lstn_only(self):
         # type: () -> bool
-        '''bool:  Listen Only? property configures whether the CAN interface transmits any information to the CAN bus.
+        """bool: Configures whether the CAN interface transmits to the CAN bus.
 
         When this property is false, the interface can transmit CAN frames and
         acknowledge received CAN frames.
@@ -234,7 +238,7 @@ class Interface(object):
         passive monitoring of network traffic, which can be useful for
         debugging scenarios when you do not want to interfere with a
         communicating network cluster.
-        '''
+        """
         return _props.get_session_intf_can_lstn_only(self._handle)
 
     @can_lstn_only.setter
@@ -245,7 +249,7 @@ class Interface(object):
     @property
     def can_pend_tx_order(self):
         # type: () -> constants.CanPendTxOrder
-        ''':any:`nixnet._enums.CanPendTxOrder`: Pending Transmit Order
+        """:any:`nixnet._enums.CanPendTxOrder`: Pending Transmit Order.
 
         The Pending Transmit Order property configures how the CAN interface
         manages the internal queue of frames. More than one frame may desire to
@@ -258,7 +262,7 @@ class Interface(object):
            If you start a session, queue frames, and then stop the session and
            change this mode, some frames may be lost. Set this property to the
            desired value once; do not constantly change modes.
-        '''
+        """
         return constants.CanPendTxOrder(_props.get_session_intf_can_pend_tx_order(self._handle))
 
     @can_pend_tx_order.setter
@@ -269,7 +273,7 @@ class Interface(object):
     @property
     def can_sing_shot(self):
         # type: () -> bool
-        '''bool: Single Shot Transmit?
+        """bool: Single Shot Transmit?
 
         The Single Shot Transmit? property configures whether the CAN interface
         retries failed transmissions.
@@ -290,7 +294,7 @@ class Interface(object):
            If you start a session, queue frames, and then stop the session and
            change this mode, some frames may be lost. Set this property to the
            desired value once; do not constantly change modes.
-        '''
+        """
         return _props.get_session_intf_can_sing_shot(self._handle)
 
     @can_sing_shot.setter
@@ -301,7 +305,7 @@ class Interface(object):
     @property
     def can_term(self):
         # type: () -> constants.CanTerm
-        ''':any:`nixnet._enums.CanTerm`: CAN Termination.
+        """:any:`nixnet._enums.CanTerm`: CAN Termination.
 
         The Termination property configures the onboard termination of the
         NI-XNET interface CAN connector (port). The enumeration is generic and
@@ -313,7 +317,7 @@ class Interface(object):
            stopped.
         .. note:: This property does not take effect until the interface is
            started.
-        '''
+        """
         return constants.CanTerm(_props.get_session_intf_can_term(self._handle))
 
     @can_term.setter
@@ -324,13 +328,13 @@ class Interface(object):
     @property
     def can_tcvr_state(self):
         # type: () -> constants.CanTcvrState
-        ''':any:`nixnet._enums.CanTcvrState`: CAN Transceiver State.
+        """:any:`nixnet._enums.CanTcvrState`: CAN Transceiver State.
 
         The Transceiver State property configures the CAN transceiver and CAN
         controller modes. The transceiver state controls whether the
         transceiver is asleep or communicating, as well as configuring other
         special modes.
-        '''
+        """
         return constants.CanTcvrState(_props.get_session_intf_can_tcvr_state(self._handle))
 
     @can_tcvr_state.setter
@@ -341,7 +345,7 @@ class Interface(object):
     @property
     def can_tcvr_type(self):
         # type: () -> constants.CanTcvrType
-        ''':any:`nixnet._enums.CanTcvrType`: CAN Transceiver Type.
+        """:any:`nixnet._enums.CanTcvrType`: CAN Transceiver Type.
 
         For XNET hardware that provides a software-selectable transceiver, the
         Transceiver Type property allows you to set the transceiver type. Use
@@ -352,7 +356,7 @@ class Interface(object):
         If you have fixed-personality hardware, the default value is the
         hardware value. If you have hardware that supports software-selectable
         transceivers, the default is High-Speed.
-        '''
+        """
         return constants.CanTcvrType(_props.get_session_intf_can_tcvr_type(self._handle))
 
     @can_tcvr_type.setter
@@ -363,20 +367,23 @@ class Interface(object):
     @property
     def can_io_mode(self):
         # type: () -> constants.CanIoMode
-        ''':any:`nixnet._enums.CanIoMode`: CAN IO Mode.
+        """:any:`nixnet._enums.CanIoMode`: CAN IO Mode.
 
         This property indicates the I/O Mode the interface is using.
 
         The value is initialized from the database cluster when the session is
         created and cannot be changed later. However, you can transmit standard
         CAN frames on a CAN FD network.
-        '''
+        """
         return constants.CanIoMode(_props.get_session_intf_can_io_mode(self._handle))
 
     @property
     def can_fd_baud_rate(self):
         # type: () -> int
-        '''int: The fast data baud rate for :any:`can_io_mode` of :any:`nixnet._enums.CanIoMode` ``CAN_FD_BRS``
+        """int: Fast data baud rate for CAN FD+BRS mode.
+
+        This value applies to :any:`can_io_mode` of
+        :any:`nixnet._enums.CanIoMode` ``CAN_FD_BRS``.
 
         The default value for this interface property is the same as the
         cluster's FD baud rate in the database. Your application can set this
@@ -393,7 +400,7 @@ class Interface(object):
            rate. If you attempt to use a rate that exceeds the transceiver's
            qualified rate, XNET Start returns a warning. NI-XNET Hardware
            Overview describes the CAN transceivers' limitations.
-        '''
+        """
         return _props.get_session_intf_can_fd_baud_rate64(self._handle)
 
     @can_fd_baud_rate.setter
@@ -404,7 +411,7 @@ class Interface(object):
     @property
     def can_tx_io_mode(self):
         # type: () -> constants.CanIoMode
-        ''':any:`nixnet._enums.CanIoMode`: CAN Transmit IO Mode
+        """:any:`nixnet._enums.CanIoMode`: CAN Transmit IO Mode.
 
         This property specifies the I/O Mode the interface uses when
         transmitting a CAN frame. By default, it is the same as the XNET
@@ -425,7 +432,7 @@ class Interface(object):
            you set the transmit I/O mode to CAN, the interface still can
            receive frames in FD modes (if the XNET Cluster CAN:I/O Mode
            property is configured in an FD mode).
-        '''
+        """
         return constants.CanIoMode(_props.get_session_intf_can_tx_io_mode(self._handle))
 
     @can_tx_io_mode.setter
@@ -436,7 +443,7 @@ class Interface(object):
     @property
     def can_fd_iso_mode(self):
         # type: () -> constants.CanFdIsoMode
-        ''':any:`nixnet._enums.CanFdIsoMode`: CAN FS ISO Mode.
+        """:any:`nixnet._enums.CanFdIsoMode`: CAN FS ISO Mode.
 
         This property is valid only when the interface is in CAN FD(+BRS) mode.
         It specifies whether the interface is working in the ISO CAN FD
@@ -450,7 +457,7 @@ class Interface(object):
         a new database in the NI-XNET Database Editor. The specified ISO CAN FD
         mode is used as default, which you can change in the session using this
         property.
-        '''
+        """
         return constants.CanFdIsoMode(_props.get_session_intf_can_fd_iso_mode(self._handle))
 
     @can_fd_iso_mode.setter
@@ -461,11 +468,11 @@ class Interface(object):
     @property
     def can_edge_filter(self):
         # type: () -> bool
-        '''bool: CAN Enable Edge Filter.
+        """bool: CAN Enable Edge Filter.
 
         When this property is enabled, the CAN hardware requires two
         consecutive dominant tq for hard synchronization.
-        '''
+        """
         return _props.get_session_intf_can_edge_filter(self._handle)
 
     @can_edge_filter.setter
@@ -476,13 +483,13 @@ class Interface(object):
     @property
     def can_transmit_pause(self):
         # type: () -> bool
-        '''bool: CAN Transmit Pause.
+        """bool: CAN Transmit Pause.
 
         When this property is enabled, the CAN hardware waits for two bit times
         before transmitting the next frame. This allows other CAN nodes to
         transmit lower priority CAN messages while this CAN node is
         transmitting high-priority CAN messages with high speed.
-        '''
+        """
         return _props.get_session_intf_can_transmit_pause(self._handle)
 
     @can_transmit_pause.setter
@@ -493,7 +500,7 @@ class Interface(object):
     @property
     def can_disable_prot_exception_handling(self):
         # type: () -> bool
-        '''bool: CAN Disable Protocol Exception Handling.
+        """bool: CAN Disable Protocol Exception Handling.
 
         A protocol exception occurs when the CAN hardware detects an invalid
         combination of bits on the CAN bus reserved for a future protocol
@@ -504,7 +511,7 @@ class Interface(object):
 
         True: the CAN hardware transmits an error frame when it detects a
         protocol exception condition.
-        '''
+        """
         return _props.get_session_intf_can_disable_prot_exception_handling(self._handle)
 
     @can_disable_prot_exception_handling.setter
@@ -514,6 +521,7 @@ class Interface(object):
 
     @property
     def flex_ray_acc_start_rng(self):
+        """Return the value of the FlexRay ``flex_ray_acc_start_rng`` property."""
         return _props.get_session_intf_flex_ray_acc_start_rng(self._handle)
 
     @flex_ray_acc_start_rng.setter
@@ -522,6 +530,7 @@ class Interface(object):
 
     @property
     def flex_ray_alw_hlt_clk(self):
+        """Return the value of the FlexRay ``flex_ray_alw_hlt_clk`` property."""
         return _props.get_session_intf_flex_ray_alw_hlt_clk(self._handle)
 
     @flex_ray_alw_hlt_clk.setter
@@ -530,6 +539,7 @@ class Interface(object):
 
     @property
     def flex_ray_alw_pass_act(self):
+        """Return the value of the FlexRay ``flex_ray_alw_pass_act`` property."""
         return _props.get_session_intf_flex_ray_alw_pass_act(self._handle)
 
     @flex_ray_alw_pass_act.setter
@@ -538,6 +548,7 @@ class Interface(object):
 
     @property
     def flex_ray_auto_aslp_whn_stp(self):
+        """Return the value of the FlexRay ``flex_ray_auto_aslp_whn_stp`` property."""
         return _props.get_session_intf_flex_ray_auto_aslp_whn_stp(self._handle)
 
     @flex_ray_auto_aslp_whn_stp.setter
@@ -546,6 +557,7 @@ class Interface(object):
 
     @property
     def flex_ray_clst_drift_dmp(self):
+        """Return the value of the FlexRay ``flex_ray_clst_drift_dmp`` property."""
         return _props.get_session_intf_flex_ray_clst_drift_dmp(self._handle)
 
     @flex_ray_clst_drift_dmp.setter
@@ -554,10 +566,12 @@ class Interface(object):
 
     @property
     def flex_ray_coldstart(self):
+        """Return the value of the FlexRay ``flex_ray_coldstart`` property."""
         return _props.get_session_intf_flex_ray_coldstart(self._handle)
 
     @property
     def flex_ray_dec_corr(self):
+        """Return the value of the FlexRay ``flex_ray_dec_corr`` property."""
         return _props.get_session_intf_flex_ray_dec_corr(self._handle)
 
     @flex_ray_dec_corr.setter
@@ -566,6 +580,7 @@ class Interface(object):
 
     @property
     def flex_ray_delay_comp_a(self):
+        """Return the value of the FlexRay ``flex_ray_delay_comp_a`` property."""
         return _props.get_session_intf_flex_ray_delay_comp_a(self._handle)
 
     @flex_ray_delay_comp_a.setter
@@ -574,6 +589,7 @@ class Interface(object):
 
     @property
     def flex_ray_delay_comp_b(self):
+        """Return the value of the FlexRay ``flex_ray_delay_comp_b`` property."""
         return _props.get_session_intf_flex_ray_delay_comp_b(self._handle)
 
     @flex_ray_delay_comp_b.setter
@@ -582,6 +598,7 @@ class Interface(object):
 
     @property
     def flex_ray_key_slot_id(self):
+        """Return the value of the FlexRay ``flex_ray_key_slot_id`` property."""
         return _props.get_session_intf_flex_ray_key_slot_id(self._handle)
 
     @flex_ray_key_slot_id.setter
@@ -590,10 +607,12 @@ class Interface(object):
 
     @property
     def flex_ray_latest_tx(self):
+        """Return the value of the FlexRay ``flex_ray_latest_tx`` property."""
         return _props.get_session_intf_flex_ray_latest_tx(self._handle)
 
     @property
     def flex_ray_list_timo(self):
+        """Return the value of the FlexRay ``flex_ray_list_timo`` property."""
         return _props.get_session_intf_flex_ray_list_timo(self._handle)
 
     @flex_ray_list_timo.setter
@@ -602,6 +621,7 @@ class Interface(object):
 
     @property
     def flex_ray_mac_init_off_a(self):
+        """Return the value of the FlexRay ``flex_ray_mac_init_off_a`` property."""
         return _props.get_session_intf_flex_ray_mac_init_off_a(self._handle)
 
     @flex_ray_mac_init_off_a.setter
@@ -610,6 +630,7 @@ class Interface(object):
 
     @property
     def flex_ray_mac_init_off_b(self):
+        """Return the value of the FlexRay ``flex_ray_mac_init_off_b`` property."""
         return _props.get_session_intf_flex_ray_mac_init_off_b(self._handle)
 
     @flex_ray_mac_init_off_b.setter
@@ -618,6 +639,7 @@ class Interface(object):
 
     @property
     def flex_ray_mic_init_off_a(self):
+        """Return the value of the FlexRay ``flex_ray_mic_init_off_a`` property."""
         return _props.get_session_intf_flex_ray_mic_init_off_a(self._handle)
 
     @flex_ray_mic_init_off_a.setter
@@ -626,6 +648,7 @@ class Interface(object):
 
     @property
     def flex_ray_mic_init_off_b(self):
+        """Return the value of the FlexRay ``flex_ray_mic_init_off_b`` property."""
         return _props.get_session_intf_flex_ray_mic_init_off_b(self._handle)
 
     @flex_ray_mic_init_off_b.setter
@@ -634,6 +657,7 @@ class Interface(object):
 
     @property
     def flex_ray_max_drift(self):
+        """Return the value of the FlexRay ``flex_ray_max_drift`` property."""
         return _props.get_session_intf_flex_ray_max_drift(self._handle)
 
     @flex_ray_max_drift.setter
@@ -642,10 +666,12 @@ class Interface(object):
 
     @property
     def flex_ray_microtick(self):
+        """Return the value of the FlexRay ``flex_ray_microtick`` property."""
         return _props.get_session_intf_flex_ray_microtick(self._handle)
 
     @property
     def flex_ray_null_to_in_strm(self):
+        """Return the value of the FlexRay ``flex_ray_null_to_in_strm`` property."""
         return _props.get_session_intf_flex_ray_null_to_in_strm(self._handle)
 
     @flex_ray_null_to_in_strm.setter
@@ -654,10 +680,12 @@ class Interface(object):
 
     @property
     def flex_ray_off_corr(self):
+        """Return the value of the FlexRay ``flex_ray_off_corr`` property."""
         return _props.get_session_intf_flex_ray_off_corr(self._handle)
 
     @property
     def flex_ray_off_corr_out(self):
+        """Return the value of the FlexRay ``flex_ray_off_corr_out`` property."""
         return _props.get_session_intf_flex_ray_off_corr_out(self._handle)
 
     @flex_ray_off_corr_out.setter
@@ -666,10 +694,12 @@ class Interface(object):
 
     @property
     def flex_ray_rate_corr(self):
+        """Return the value of the FlexRay ``flex_ray_rate_corr`` property."""
         return _props.get_session_intf_flex_ray_rate_corr(self._handle)
 
     @property
     def flex_ray_rate_corr_out(self):
+        """Return the value of the FlexRay ``flex_ray_rate_corr_out`` property."""
         return _props.get_session_intf_flex_ray_rate_corr_out(self._handle)
 
     @flex_ray_rate_corr_out.setter
@@ -678,6 +708,7 @@ class Interface(object):
 
     @property
     def flex_ray_samp_per_micro(self):
+        """Return the value of the FlexRay ``flex_ray_samp_per_micro`` property."""
         return _props.get_session_intf_flex_ray_samp_per_micro(self._handle)
 
     @flex_ray_samp_per_micro.setter
@@ -686,6 +717,7 @@ class Interface(object):
 
     @property
     def flex_ray_sing_slot_en(self):
+        """Return the value of the FlexRay ``flex_ray_sing_slot_en`` property."""
         return _props.get_session_intf_flex_ray_sing_slot_en(self._handle)
 
     @flex_ray_sing_slot_en.setter
@@ -694,6 +726,7 @@ class Interface(object):
 
     @property
     def flex_ray_statistics_en(self):
+        """Return the value of the FlexRay ``flex_ray_statistics_en`` property."""
         return _props.get_session_intf_flex_ray_statistics_en(self._handle)
 
     @flex_ray_statistics_en.setter
@@ -702,6 +735,7 @@ class Interface(object):
 
     @property
     def flex_ray_sym_to_in_strm(self):
+        """Return the value of the FlexRay ``flex_ray_sym_to_in_strm`` property."""
         return _props.get_session_intf_flex_ray_sym_to_in_strm(self._handle)
 
     @flex_ray_sym_to_in_strm.setter
@@ -710,26 +744,32 @@ class Interface(object):
 
     @property
     def flex_ray_sync_ch_a_even(self):
+        """Return the value of the FlexRay ``flex_ray_sync_ch_a_even`` property."""
         return _props.get_session_intf_flex_ray_sync_ch_a_even(self._handle)
 
     @property
     def flex_ray_sync_ch_a_odd(self):
+        """Return the value of the FlexRay ``flex_ray_sync_ch_a_odd`` property."""
         return _props.get_session_intf_flex_ray_sync_ch_a_odd(self._handle)
 
     @property
     def flex_ray_sync_ch_b_even(self):
+        """Return the value of the FlexRay ``flex_ray_sync_ch_b_even`` property."""
         return _props.get_session_intf_flex_ray_sync_ch_b_even(self._handle)
 
     @property
     def flex_ray_sync_ch_b_odd(self):
+        """Return the value of the FlexRay ``flex_ray_sync_ch_b_odd`` property."""
         return _props.get_session_intf_flex_ray_sync_ch_b_odd(self._handle)
 
     @property
     def flex_ray_sync_status(self):
+        """Return the value of the FlexRay ``flex_ray_sync_status`` property."""
         return _props.get_session_intf_flex_ray_sync_status(self._handle)
 
     @property
     def flex_ray_term(self):
+        """Return the value of the FlexRay ``flex_ray_term`` property."""
         return _props.get_session_intf_flex_ray_term(self._handle)
 
     @flex_ray_term.setter
@@ -738,6 +778,7 @@ class Interface(object):
 
     @property
     def flex_ray_wakeup_ch(self):
+        """Return the value of the FlexRay ``flex_ray_wakeup_ch`` property."""
         return _props.get_session_intf_flex_ray_wakeup_ch(self._handle)
 
     @flex_ray_wakeup_ch.setter
@@ -746,6 +787,7 @@ class Interface(object):
 
     @property
     def flex_ray_wakeup_ptrn(self):
+        """Return the value of the FlexRay ``flex_ray_wakeup_ptrn`` property."""
         return _props.get_session_intf_flex_ray_wakeup_ptrn(self._handle)
 
     @flex_ray_wakeup_ptrn.setter
@@ -753,10 +795,12 @@ class Interface(object):
         _props.set_session_intf_flex_ray_wakeup_ptrn(self._handle, value)
 
     def set_flex_ray_sleep(self, value):
+        """Set the FlexRay sleep state."""
         _props.set_session_intf_flex_ray_sleep(self._handle, value)
 
     @property
     def flex_ray_connected_chs(self):
+        """Return the value of the FlexRay ``flex_ray_connected_chs`` property."""
         return _props.get_session_intf_flex_ray_connected_chs(self._handle)
 
     @flex_ray_connected_chs.setter
@@ -766,7 +810,7 @@ class Interface(object):
     @property
     def lin_break_length(self):
         # type: () -> int
-        '''int: LIN Break Length
+        """int: LIN Break Length.
 
         The length of the serial break used at the start of a frame header
         (schedule entry). The value is specified in bit-times.
@@ -780,7 +824,7 @@ class Interface(object):
 
         .. note:: This property is applicable only when the interface is the
            master.
-        '''
+        """
         return _props.get_session_intf_lin_break_length(self._handle)
 
     @lin_break_length.setter
@@ -791,7 +835,7 @@ class Interface(object):
     @property
     def lin_master(self):
         # type: () -> bool
-        '''bool: LIN Master?
+        """bool: LIN Master?
 
         Specifies the NI-XNET LIN interface role on the network: master (true)
         or slave (false).
@@ -811,7 +855,8 @@ class Interface(object):
         the remote master to send a header for a frame in the output sessions,
         then the interface responds with data for the requested frame.
 
-        If you call the :any:`nixnet._session.base.SessionBase.change_lin_schedule` function to request execution of a
+        If you call the :any:`nixnet._session.base.SessionBase.change_lin_schedule` function
+        to request execution of a
         schedule, that implicitly sets this property to true (master). You also
         can set this property to true using, but no schedule is active by
         default, so you still must call the
@@ -821,7 +866,7 @@ class Interface(object):
         Regardless of this property's value, you use can input and output
         sessions. This property specifies which hardware transmits the
         scheduled frame headers: NI-XNET (true) or a remote master ECU (false).
-        '''
+        """
         return _props.get_session_intf_lin_master(self._handle)
 
     @lin_master.setter
@@ -832,7 +877,7 @@ class Interface(object):
     @property
     def lin_sched_names(self):
         # type: () -> typing.Iterable[typing.Text]
-        '''list of str: LIN Schedule Names
+        """List of str: LIN Schedule Names.
 
         List of schedules for use when the NI-XNET LIN interface acts as a
         master (``lin_master`` is true). When the interface is master, you can
@@ -842,12 +887,12 @@ class Interface(object):
 
         This list of schedules is the same as ``Cluster.lin_schedules`` used to
         configure the session.
-        '''
+        """
         return _props.get_session_intf_lin_sched_names(self._handle)
 
     def set_lin_sleep(self, state):
         # type: (constants.LinSleep) -> None
-        '''Set LIN Sleep State
+        """Set LIN Sleep State.
 
         Use the Sleep property to change the NI-XNET LIN interface sleep/awake
         state and optionally to change remote node (ECU) sleep/awake states.
@@ -859,13 +904,13 @@ class Interface(object):
 
         Args:
             state(:any:`nixnet._enums.LinSleep`): Desired state.
-        '''
+        """
         _props.set_session_intf_lin_sleep(self._handle, state.value)
 
     @property
     def lin_term(self):
         # type: () -> constants.LinTerm
-        ''':any:`nixnet._enums.LinTerm`: LIN Termination
+        """:any:`nixnet._enums.LinTerm`: LIN Termination.
 
         The Termination property configures the NI-XNET interface LIN connector
         (port) onboard termination. The enumeration is generic and supports two
@@ -880,7 +925,7 @@ class Interface(object):
            stopped.
         .. note:: This property does not take effect until the interface is
            started.
-        '''
+        """
         return constants.LinTerm(_props.get_session_intf_lin_term(self._handle))
 
     @lin_term.setter
@@ -891,14 +936,14 @@ class Interface(object):
     @property
     def lin_diag_p2min(self):
         # type: () -> float
-        '''float: LIN Diag P2min
+        """float: LIN Diag P2min.
 
         This is the minimum time in seconds between reception of the last frame
         of the diagnostic request message and transmission of the response for
         the first frame in the diagnostic response message by the slave.
 
         .. note:: This property applies only to the interface as slave.
-        '''
+        """
         return _props.get_session_intf_lin_diag_p2min(self._handle)
 
     @lin_diag_p2min.setter
@@ -909,7 +954,7 @@ class Interface(object):
     @property
     def lin_diag_stmin(self):
         # type: () -> float
-        '''float: LIN Diag STmin
+        """float: LIN Diag STmin.
 
         master:
             The minimum time in seconds the interface places between the end of
@@ -921,7 +966,7 @@ class Interface(object):
             transmission of a frame in a diagnostic response message and the
             start of transmission of the response for the next frame in the
             diagnostic response message.
-        '''
+        """
         return _props.get_session_intf_lin_diag_stmin(self._handle)
 
     @lin_diag_stmin.setter
@@ -932,7 +977,7 @@ class Interface(object):
     @property
     def lin_alw_start_wo_bus_pwr(self):
         # type: () -> bool
-        '''bool: LIN Start Allowed without Bus Power?
+        """bool: LIN Start Allowed without Bus Power?
 
         Configures whether the LIN interface does not check for bus power
         present at interface start, or checks and reports an error if bus power
@@ -948,7 +993,7 @@ class Interface(object):
 
         .. note:: You can modify this property only when the interface is
            stopped.
-        '''
+        """
         return _props.get_session_intf_lin_alw_start_wo_bus_pwr(self._handle)
 
     @lin_alw_start_wo_bus_pwr.setter
@@ -959,7 +1004,7 @@ class Interface(object):
     @property
     def lin_ostr_slv_rsp_lst_by_nad(self):
         # type: () -> typing.Iterable[int]
-        '''list of int: LIN Output Stream Slave Response List By NAD
+        """List of int: LIN Output Stream Slave Response List By NAD.
 
         A list of NADs for use with the replay feature
         (:any:`nixnet._session.intf.Interface.out_strm_timng` set to Replay
@@ -981,7 +1026,7 @@ class Interface(object):
         and the response frame or ID has been enabled for replay, any slave
         response for that NAD is transmitted. If the NAD is not in the list, no
         slave response for that NAD is transmitted.
-        '''
+        """
         return _props.get_session_intf_lin_ostr_slv_rsp_lst_by_nad(self._handle)
 
     @lin_ostr_slv_rsp_lst_by_nad.setter
@@ -992,14 +1037,14 @@ class Interface(object):
     @property
     def lin_no_response_to_in_strm(self):
         # type: () -> bool
-        '''bool: LIN No Response Frames to Input Stream?
+        """bool: LIN No Response Frames to Input Stream?
 
         Configure the hardware to place a LIN no response frame into the
         Stream Input queue after it is generated. A no response frame is
         generated when the hardware detects a header with no response. For more
         information about the no response frame, see
         ``nixnet.types.NoResponseFrame``.
-        '''
+        """
         return _props.get_session_intf_lin_no_response_to_in_strm(self._handle)
 
     @lin_no_response_to_in_strm.setter
@@ -1012,7 +1057,8 @@ class Interface(object):
         # type: () -> bool
         """bool: LIN Checksum to Input Stream?
 
-        Configure the hardware to place the received checksum for each LIN Data frame into the Event ID (Info) field.
+        Configure the hardware to place the received checksum for each LIN Data frame
+        into the Event ID (Info) field.
         When ``False``, the Event ID field contains ``0`` for all LIN Data stream input frames.
         """
         return _props.get_session_intf_lin_checksum_to_in_strm(self._handle)
@@ -1025,7 +1071,7 @@ class Interface(object):
     @property
     def src_term_start_trigger(self):
         # type: () -> typing.Text
-        '''string: Source Terminal Start Trigger
+        """string: Source Terminal Start Trigger.
 
         Specifies the name of the internal terminal to use as the interface
         Start Trigger.
@@ -1050,7 +1096,7 @@ class Interface(object):
 
         The connection this property creates is disconnected when you clear
         (close) all sessions that use the interface.
-        '''
+        """
         return _props.get_session_intf_src_term_start_trigger(self._handle)
 
     @src_term_start_trigger.setter

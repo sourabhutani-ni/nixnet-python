@@ -1,7 +1,6 @@
 ﻿import typing  # NOQA: F401
 
 from nixnet import _funcs
-
 from nixnet._session import collection
 
 
@@ -31,9 +30,7 @@ class SinglePointInSignals(Signals):
 class SinglePointOutSignals(Signals):
     """Writeable signals in a session."""
 
-    def write(
-            self,
-            signals):
+    def write(self, signals):
         # type: (typing.Iterable[float]) -> None
         """Write data to a Signal Output Single-Point session.
 
