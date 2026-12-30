@@ -1,5 +1,5 @@
-﻿from collections.abc import Mapping
 import typing  # NOQA: F401
+from collections.abc import Mapping
 
 import six
 
@@ -11,18 +11,22 @@ class AliasCollection(Mapping):
 
     def __init__(self, handle):
         # type: (int) -> None
+        """Initialize the collection of database aliases for a system."""
         self._handle = handle
 
     def __repr__(self):
-        return '{}(handle={})'.format(type(self).__name__, self._handle)
+        """Return a representation containing the collection type and handle."""
+        return "{}(handle={})".format(type(self).__name__, self._handle)
 
     def __eq__(self, other):
+        """Compare alias collections by their system handles."""
         if isinstance(other, self.__class__):
             return self._handle == typing.cast(AliasCollection, other)._handle
         else:
             return NotImplemented
 
     def __ne__(self, other):
+        """Return whether this collection differs from another collection."""
         result = self.__eq__(other)
         if result is NotImplemented:
             return result
@@ -30,27 +34,30 @@ class AliasCollection(Mapping):
             return not result
 
     def __hash__(self):
+        """Return the hash of the system handle."""
         return hash(self._handle)
 
     def __len__(self):
-        return self._get_database_len('')
+        """Return the number of aliases registered on the system."""
+        return self._get_database_len("")
 
     def __iter__(self):
+        """Iterate over the names of the registered aliases."""
         return self.keys()
 
     def __getitem__(self, index):
         # type: (typing.Text) -> Alias
         """Return the Alias object associated with the specified alias.
 
-            Args:
-                index(str): The value of the index (alias name).
+        Args:
+            index(str): The value of the index (alias name).
         """
         if isinstance(index, six.string_types):
-            for alias, filepath in self._get_database_list(''):
+            for alias, filepath in self._get_database_list(""):
                 if alias == index:
                     return self._create_item(alias, filepath)
             else:
-                raise KeyError('Alias alias %s not found in the system' % index)
+                raise KeyError("Alias alias %s not found in the system" % index)
         else:
             raise TypeError(index)
 
@@ -72,30 +79,30 @@ class AliasCollection(Mapping):
         _funcs.nxdb_remove_alias(index)
 
     def keys(self):
-        """Return all keys (alias names) used in the AliasCollection object.
+        """Return all keys: alias names used in the AliasCollection object.
 
-            Yields:
-                An iterator to all the keys in the Alias object.
+        Yields:
+            An iterator to all the keys in the Alias object.
         """
-        for alias, _ in self._get_database_list(''):
+        for alias, _ in self._get_database_list(""):
             yield alias
 
     def values(self):
         """Return all Alias objects in the system.
 
-            Yields:
-                An iterator to all the values in the AliasCollection object.
+        Yields:
+            An iterator to all the values in the AliasCollection object.
         """
-        for alias, filepath in self._get_database_list(''):
+        for alias, filepath in self._get_database_list(""):
             yield self._create_item(alias, filepath)
 
     def items(self):
         """Return all aliases and database objects associated with those aliases in the system.
 
-            Yields:
-                An iterator to tuple pairs of alias and database objects in the system.
+        Yields:
+            An iterator to tuple pairs of alias and database objects in the system.
         """
-        for alias, filepath in self._get_database_list(''):
+        for alias, filepath in self._get_database_list(""):
             yield alias, self._create_item(alias, filepath)
 
     def add_alias(self, database_alias, database_filepath, default_baud_rate=None):
@@ -139,14 +146,18 @@ class AliasCollection(Mapping):
     def _get_database_len(ip_address):
         # type: (typing.Text) -> int
         alias_buffer_size, filepath_buffer_size = _funcs.nxdb_get_database_list_sizes(ip_address)
-        _, _, number_of_databases = _funcs.nxdb_get_database_list(ip_address, alias_buffer_size, filepath_buffer_size)
+        _, _, number_of_databases = _funcs.nxdb_get_database_list(
+            ip_address, alias_buffer_size, filepath_buffer_size
+        )
         return number_of_databases
 
     @staticmethod
     def _get_database_list(ip_address):
         # type: (typing.Text) -> typing.List[typing.Tuple[typing.Text, typing.Text]]
         alias_buffer_size, filepath_buffer_size = _funcs.nxdb_get_database_list_sizes(ip_address)
-        aliases, filepaths, _ = _funcs.nxdb_get_database_list(ip_address, alias_buffer_size, filepath_buffer_size)
+        aliases, filepaths, _ = _funcs.nxdb_get_database_list(
+            ip_address, alias_buffer_size, filepath_buffer_size
+        )
         return list(zip(aliases.split(","), filepaths.split(",")))
 
 
@@ -154,19 +165,23 @@ class Alias(object):
     """Alias alias."""
 
     def __init__(
-            self,
-            database_alias,
-            database_filepath,
+        self,
+        database_alias,
+        database_filepath,
     ):
         # type: (typing.Text, typing.Text) -> None
+        """Create an alias entry from its name and database filepath."""
         self._database_alias = database_alias
         self._database_filepath = database_filepath
 
     def __repr__(self):
-        return '{}(alias={}, filepath={})'.format(
-            type(self).__name__, self._database_alias, self._database_filepath)
+        """Return a representation containing the alias and filepath."""
+        return "{}(alias={}, filepath={})".format(
+            type(self).__name__, self._database_alias, self._database_filepath
+        )
 
     def __eq__(self, other):
+        """Compare alias entries by name and filepath."""
         if isinstance(other, self.__class__):
             other_db = typing.cast(Alias, other)
             return self.alias == other_db.alias and self.filepath == other_db.filepath
@@ -174,6 +189,7 @@ class Alias(object):
             return NotImplemented
 
     def __ne__(self, other):
+        """Return whether this alias entry differs from another entry."""
         result = self.__eq__(other)
         if result is NotImplemented:
             return result
@@ -181,14 +197,16 @@ class Alias(object):
             return not result
 
     def __hash__(self):
+        """Return the hash of the alias name."""
         return hash(self.alias)
 
     @property
     def alias(self):
+        """Return the database alias name."""
         return self._database_alias
 
     @property
     def filepath(self):
         # type: () -> typing.Text
-        """str: Get the filepath associated with the Alias object"""
+        """Get the filepath associated with the Alias object."""
         return self._database_filepath
