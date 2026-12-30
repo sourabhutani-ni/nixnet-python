@@ -1,21 +1,18 @@
 import pytest  # type: ignore
 
 import nixnet
-from nixnet import constants
-from nixnet import errors
+from nixnet import constants, errors
 
 
 @pytest.mark.integration
 def test_intf_container(can_in_interface):
-    database_name = 'NIXNET_example'
-    cluster_name = 'CAN_Cluster'
-    frame_name = 'CANEventFrame1'
+    database_name = "NIXNET_example"
+    cluster_name = "CAN_Cluster"
+    frame_name = "CANEventFrame1"
 
     with nixnet.FrameInQueuedSession(
-            can_in_interface,
-            database_name,
-            cluster_name,
-            frame_name) as input_session:
+        can_in_interface, database_name, cluster_name, frame_name
+    ) as input_session:
         assert input_session.intf == input_session.intf
         assert input_session.intf == can_in_interface
         assert not (input_session.intf == "<random>")
@@ -33,15 +30,13 @@ def test_intf_container(can_in_interface):
 
 @pytest.mark.integration
 def test_intf_lin_properties(lin_out_interface):
-    database_name = 'NIXNET_exampleLDF'
-    cluster_name = 'Cluster'
-    frame_name = 'MasterFrame1'
+    database_name = "NIXNET_exampleLDF"
+    cluster_name = "Cluster"
+    frame_name = "MasterFrame1"
 
     with nixnet.FrameOutQueuedSession(
-            lin_out_interface,
-            database_name,
-            cluster_name,
-            frame_name) as output_session:
+        lin_out_interface, database_name, cluster_name, frame_name
+    ) as output_session:
         # todo: Add testing for other LIN properties in session interface.
         output_session.intf.lin_checksum_to_in_strm = True
         assert output_session.intf.lin_checksum_to_in_strm
@@ -53,15 +48,13 @@ def test_intf_properties_settable_only_when_stopped(can_out_interface):
 
     Ensure that Interface properties are only allowed to be set when the session is stopped.
     """
-    database_name = 'NIXNET_example'
-    cluster_name = 'CAN_Cluster'
-    frame_name = 'CANEventFrame1'
+    database_name = "NIXNET_example"
+    cluster_name = "CAN_Cluster"
+    frame_name = "CANEventFrame1"
 
     with nixnet.FrameOutQueuedSession(
-            can_out_interface,
-            database_name,
-            cluster_name,
-            frame_name) as output_session:
+        can_out_interface, database_name, cluster_name, frame_name
+    ) as output_session:
         # Start the session manually
         output_session.start()
 
@@ -112,15 +105,13 @@ def test_stream_session_requires_baud_rate(can_out_interface):
 
 @pytest.mark.integration
 def test_sleep_transition(can_in_interface):
-    database_name = 'NIXNET_example'
-    cluster_name = 'CAN_Cluster'
-    frame_name = 'CANEventFrame1'
+    database_name = "NIXNET_example"
+    cluster_name = "CAN_Cluster"
+    frame_name = "CANEventFrame1"
 
     with nixnet.FrameInQueuedSession(
-            can_in_interface,
-            database_name,
-            cluster_name,
-            frame_name) as input_session:
+        can_in_interface, database_name, cluster_name, frame_name
+    ) as input_session:
         assert not input_session.can_comm.sleep
 
         with pytest.raises(errors.XnetError) as excinfo:

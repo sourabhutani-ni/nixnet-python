@@ -3,18 +3,17 @@ from unittest import mock  # type: ignore
 
 import pytest  # type: ignore
 
-from nixnet import _cfuncs
-from nixnet import _ctypedefs
-
-from nixnet_examples import can_dynamic_database_creation
-from nixnet_examples import can_frame_queued_io
-from nixnet_examples import can_frame_stream_io
-from nixnet_examples import can_signal_conversion
-from nixnet_examples import can_signal_single_point_io
-from nixnet_examples import lin_dynamic_database_creation
-from nixnet_examples import lin_frame_stream_io
-from nixnet_examples import programmatic_database_usage
-
+from nixnet import _cfuncs, _ctypedefs
+from nixnet_examples import (
+    can_dynamic_database_creation,
+    can_frame_queued_io,
+    can_frame_stream_io,
+    can_signal_conversion,
+    can_signal_single_point_io,
+    lin_dynamic_database_creation,
+    lin_frame_stream_io,
+    programmatic_database_usage,
+)
 
 MockXnetLibrary = mock.create_autospec(_cfuncs.XnetLibrary, spec_set=True, instance=True)
 MockXnetLibrary.nx_create_session.return_value = _ctypedefs.u32(0)
@@ -52,108 +51,132 @@ def six_input(queue):
     return _six_input
 
 
-@pytest.mark.parametrize("input_values", [
-    ['y'],
-    ['n'],
-    ['invalid'],
-])
-@mock.patch('nixnet._cfuncs.lib', MockXnetLibrary)
-@mock.patch('time.sleep', lambda time: None)
+@pytest.mark.parametrize(
+    "input_values",
+    [
+        ["y"],
+        ["n"],
+        ["invalid"],
+    ],
+)
+@mock.patch("nixnet._cfuncs.lib", MockXnetLibrary)
+@mock.patch("time.sleep", lambda time: None)
 def test_can_dynamic_database_creation(input_values):
-    with mock.patch('six.moves.input', six_input(input_values)):
+    with mock.patch("six.moves.input", six_input(input_values)):
         can_dynamic_database_creation.main()
 
 
-@pytest.mark.parametrize("input_values", [
-    ['y', '1, 2, 3', 'q'],
-    ['n', '1, 2, 3', 'q'],
-    ['invalid', '1, 2, 3', 'q'],
-    ['y', 'invalid', 'q'],
-    ['y', 'invalid'] + 0x100 * [''] + ['q'],
-])
-@mock.patch('nixnet._cfuncs.lib', MockXnetLibrary)
-@mock.patch('time.sleep', lambda time: None)
+@pytest.mark.parametrize(
+    "input_values",
+    [
+        ["y", "1, 2, 3", "q"],
+        ["n", "1, 2, 3", "q"],
+        ["invalid", "1, 2, 3", "q"],
+        ["y", "invalid", "q"],
+        ["y", "invalid"] + 0x100 * [""] + ["q"],
+    ],
+)
+@mock.patch("nixnet._cfuncs.lib", MockXnetLibrary)
+@mock.patch("time.sleep", lambda time: None)
 def test_can_frame_queued_empty_session(input_values):
-    with mock.patch('six.moves.input', six_input(input_values)):
+    with mock.patch("six.moves.input", six_input(input_values)):
         can_frame_queued_io.main()
 
 
-@pytest.mark.parametrize("input_values", [
-    ['y', '1, 2, 3', 'q'],
-    ['n', '1, 2, 3', 'q'],
-    ['invalid', '1, 2, 3', 'q'],
-    ['y', 'invalid', 'q'],
-    ['y', 'invalid'] + 0x100 * [''] + ['q'],
-])
-@mock.patch('nixnet._cfuncs.lib', MockXnetLibrary)
-@mock.patch('time.sleep', lambda time: None)
+@pytest.mark.parametrize(
+    "input_values",
+    [
+        ["y", "1, 2, 3", "q"],
+        ["n", "1, 2, 3", "q"],
+        ["invalid", "1, 2, 3", "q"],
+        ["y", "invalid", "q"],
+        ["y", "invalid"] + 0x100 * [""] + ["q"],
+    ],
+)
+@mock.patch("nixnet._cfuncs.lib", MockXnetLibrary)
+@mock.patch("time.sleep", lambda time: None)
 def test_can_frame_stream_empty_session(input_values):
-    with mock.patch('six.moves.input', six_input(input_values)):
+    with mock.patch("six.moves.input", six_input(input_values)):
         can_frame_stream_io.main()
 
 
-@pytest.mark.parametrize("input_values", [
-    ['y', '1, 2', 'q'],
-    ['n', '1, 2', 'q'],
-    ['invalid', '1, 2', 'q'],
-    ['y', '1', 'q'],
-    ['y', '1, 2, 3', 'q'],
-    ['y', 'invalid', 'q'],
-    ['y', 'invalid'] + 0x100 * [''] + ['q'],
-])
-@mock.patch('nixnet._cfuncs.lib', MockXnetLibrary)
-@mock.patch('time.sleep', lambda time: None)
+@pytest.mark.parametrize(
+    "input_values",
+    [
+        ["y", "1, 2", "q"],
+        ["n", "1, 2", "q"],
+        ["invalid", "1, 2", "q"],
+        ["y", "1", "q"],
+        ["y", "1, 2, 3", "q"],
+        ["y", "invalid", "q"],
+        ["y", "invalid"] + 0x100 * [""] + ["q"],
+    ],
+)
+@mock.patch("nixnet._cfuncs.lib", MockXnetLibrary)
+@mock.patch("time.sleep", lambda time: None)
 def test_can_signal_single_point_empty_session(input_values):
-    with mock.patch('six.moves.input', six_input(input_values)):
+    with mock.patch("six.moves.input", six_input(input_values)):
         can_signal_single_point_io.main()
 
 
-@pytest.mark.parametrize("input_values", [
-    ['y'],
-    ['n'],
-    ['invalid'],
-])
-@mock.patch('nixnet._cfuncs.lib', MockXnetLibrary)
-@mock.patch('time.sleep', lambda time: None)
+@pytest.mark.parametrize(
+    "input_values",
+    [
+        ["y"],
+        ["n"],
+        ["invalid"],
+    ],
+)
+@mock.patch("nixnet._cfuncs.lib", MockXnetLibrary)
+@mock.patch("time.sleep", lambda time: None)
 def test_lin_dynamic_database_creation(input_values):
-    with mock.patch('six.moves.input', six_input(input_values)):
+    with mock.patch("six.moves.input", six_input(input_values)):
         lin_dynamic_database_creation.main()
 
 
-@pytest.mark.parametrize("input_values", [
-    ['1, 2'],
-    ['1'],
-    ['<invalid>'],
-])
-@mock.patch('nixnet._cfuncs.lib', MockXnetLibrary)
-@mock.patch('time.sleep', lambda time: None)
+@pytest.mark.parametrize(
+    "input_values",
+    [
+        ["1, 2"],
+        ["1"],
+        ["<invalid>"],
+    ],
+)
+@mock.patch("nixnet._cfuncs.lib", MockXnetLibrary)
+@mock.patch("time.sleep", lambda time: None)
 def test_can_signal_conversion_empty_session(input_values):
-    with mock.patch('six.moves.input', six_input(input_values)):
+    with mock.patch("six.moves.input", six_input(input_values)):
         can_signal_conversion.main()
 
 
-@pytest.mark.parametrize("input_values", [
-    ['y', '1, 2, 3', 'q'],
-    ['n', '1, 2, 3', 'q'],
-    ['invalid', '1, 2, 3', 'q'],
-    ['y', 'invalid', 'q'],
-    ['y', 'invalid'] + 0x100 * [''] + ['q'],
-])
-@mock.patch('nixnet._cfuncs.lib', MockXnetLibrary)
-@mock.patch('time.sleep', lambda time: None)
+@pytest.mark.parametrize(
+    "input_values",
+    [
+        ["y", "1, 2, 3", "q"],
+        ["n", "1, 2, 3", "q"],
+        ["invalid", "1, 2, 3", "q"],
+        ["y", "invalid", "q"],
+        ["y", "invalid"] + 0x100 * [""] + ["q"],
+    ],
+)
+@mock.patch("nixnet._cfuncs.lib", MockXnetLibrary)
+@mock.patch("time.sleep", lambda time: None)
 def test_lin_frame_stream_empty_session(input_values):
-    with mock.patch('six.moves.input', six_input(input_values)):
+    with mock.patch("six.moves.input", six_input(input_values)):
         lin_frame_stream_io.main()
 
 
-@pytest.mark.parametrize("input_values", [
-    ['y', '1, 2'],
-    ['n', '1, 2'],
-    ['y', 'invalid'],
-    ['invalid', 'invalid'],
-])
-@mock.patch('nixnet._cfuncs.lib', MockXnetLibrary)
-@mock.patch('time.sleep', lambda time: None)
+@pytest.mark.parametrize(
+    "input_values",
+    [
+        ["y", "1, 2"],
+        ["n", "1, 2"],
+        ["y", "invalid"],
+        ["invalid", "invalid"],
+    ],
+)
+@mock.patch("nixnet._cfuncs.lib", MockXnetLibrary)
+@mock.patch("time.sleep", lambda time: None)
 def test_programmatic_database_usage(input_values):
-    with mock.patch('six.moves.input', six_input(input_values)):
+    with mock.patch("six.moves.input", six_input(input_values)):
         programmatic_database_usage.main()

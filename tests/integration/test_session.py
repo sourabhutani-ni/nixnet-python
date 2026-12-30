@@ -1,23 +1,19 @@
-import pytest  # type: ignore
 import time
 from unittest import mock  # type: ignore
 
+import pytest  # type: ignore
+
 import nixnet
-from nixnet import _cfuncs
-from nixnet import _ctypedefs
-from nixnet import _utils
-from nixnet import constants
-from nixnet import errors
-from nixnet import types
+from nixnet import _cfuncs, _ctypedefs, _utils, constants, errors, types
 
 MockXnetLibrary = mock.create_autospec(_cfuncs.XnetLibrary, spec_set=True, instance=True)
 MockXnetLibrary.nx_status_to_string.return_value = _ctypedefs.u32(0)
 
 
-@mock.patch('nixnet._cfuncs.lib', MockXnetLibrary)
+@mock.patch("nixnet._cfuncs.lib", MockXnetLibrary)
 def test_flatten_items_invalid():
     with pytest.raises(errors.XnetError):
-        _utils.flatten_items('A,B')
+        _utils.flatten_items("A,B")
     with pytest.raises(errors.XnetError):
         _utils.flatten_items(5)
 
@@ -50,15 +46,13 @@ def test_session_properties(can_out_interface):
     for the intended side-effect.  That'll be a massive undertaking.  For now,
     ensure they are settable and getttable.
     """
-    database_name = 'NIXNET_example'
-    cluster_name = 'CAN_Cluster'
-    frame_name = 'CANEventFrame1'
+    database_name = "NIXNET_example"
+    cluster_name = "CAN_Cluster"
+    frame_name = "CANEventFrame1"
 
     with nixnet.FrameOutQueuedSession(
-            can_out_interface,
-            database_name,
-            cluster_name,
-            frame_name) as output_session:
+        can_out_interface, database_name, cluster_name, frame_name
+    ) as output_session:
         print(output_session.time_current)
         assert output_session.state == constants.SessionInfoState.STOPPED
 
@@ -90,7 +84,7 @@ def test_session_lin_properties(lin_in_interface):
     for the intended side-effect.  That'll be a massive undertaking.  For now,
     ensure they are settable and getttable.
     """
-    database_name = 'NIXNET_exampleLDF'
+    database_name = "NIXNET_exampleLDF"
 
     with nixnet.FrameInStreamSession(lin_in_interface, database_name) as input_session:
         print(input_session.lin_comm)
@@ -99,15 +93,13 @@ def test_session_lin_properties(lin_in_interface):
 @pytest.mark.integration
 def test_session_properties_transition(can_out_interface):
     """Verify Session properties relationship to session start/stop."""
-    database_name = 'NIXNET_example'
-    cluster_name = 'CAN_Cluster'
-    frame_name = 'CANEventFrame1'
+    database_name = "NIXNET_example"
+    cluster_name = "CAN_Cluster"
+    frame_name = "CANEventFrame1"
 
     with nixnet.FrameOutQueuedSession(
-            can_out_interface,
-            database_name,
-            cluster_name,
-            frame_name) as output_session:
+        can_out_interface, database_name, cluster_name, frame_name
+    ) as output_session:
         with pytest.raises(errors.XnetError):
             print(output_session.time_start)
         with pytest.raises(errors.XnetError):
@@ -132,7 +124,7 @@ def test_session_properties_transition(can_out_interface):
 
 
 def test_parse_can_comm_bitfield():
-    """A part of Session.can_comm"""
+    """A part of Session.can_comm."""
     comm = _utils.parse_can_comm_bitfield(0)
     assert comm == types.CanComm(
         constants.CanCommState.ERROR_ACTIVE,
@@ -140,7 +132,8 @@ def test_parse_can_comm_bitfield():
         sleep=False,
         last_err=constants.CanLastErr.NONE,
         tx_err_count=0,
-        rx_err_count=0)
+        rx_err_count=0,
+    )
 
     comm = _utils.parse_can_comm_bitfield(0xFFFFF6F3)
     assert comm == types.CanComm(
@@ -149,11 +142,12 @@ def test_parse_can_comm_bitfield():
         sleep=True,
         last_err=constants.CanLastErr.CRC,
         tx_err_count=255,
-        rx_err_count=255)
+        rx_err_count=255,
+    )
 
 
 def test_parse_lin_comm_bitfield():
-    """A part of Session.lin_comm"""
+    """A part of Session.lin_comm."""
     comm = _utils.parse_lin_comm_bitfield(0, 0)
     assert comm == types.LinComm(
         sleep=False,
@@ -163,7 +157,8 @@ def test_parse_lin_comm_bitfield():
         err_expected=0,
         err_id=0,
         tcvr_rdy=False,
-        sched_index=0)
+        sched_index=0,
+    )
 
     comm = _utils.parse_lin_comm_bitfield(0xFFFFFF6B, 0xFFFFFFFF)
     assert comm == types.LinComm(
@@ -174,7 +169,8 @@ def test_parse_lin_comm_bitfield():
         err_expected=255,
         err_id=63,
         tcvr_rdy=False,
-        sched_index=255)
+        sched_index=255,
+    )
 
 
 def assert_can_frame(index, sent, received):
@@ -192,27 +188,24 @@ def test_start_explicit(can_in_interface, can_out_interface):
 
     Assumes test_frames.test_queued_loopback works
     """
-    database_name = 'NIXNET_example'
-    cluster_name = 'CAN_Cluster'
-    frame_name = 'CANEventFrame1'
+    database_name = "NIXNET_example"
+    cluster_name = "CAN_Cluster"
+    frame_name = "CANEventFrame1"
 
     with nixnet.FrameInQueuedSession(
-            can_in_interface,
-            database_name,
-            cluster_name,
-            frame_name) as input_session:
+        can_in_interface, database_name, cluster_name, frame_name
+    ) as input_session:
         with nixnet.FrameOutQueuedSession(
-                can_out_interface,
-                database_name,
-                cluster_name,
-                frame_name) as output_session:
+            can_out_interface, database_name, cluster_name, frame_name
+        ) as output_session:
             output_session.auto_start = False
             # Start the input session manually to make sure that the first
             # frame value sent before the initial read will be received.
             input_session.start()
 
             expected_frames = [
-                types.CanFrame(66, constants.FrameType.CAN_DATA, b'\x01\x02\x03\x04')]
+                types.CanFrame(66, constants.FrameType.CAN_DATA, b"\x01\x02\x03\x04")
+            ]
             output_session.frames.write(expected_frames)
 
             output_session.start()
@@ -232,29 +225,25 @@ def test_flush_baseline(can_in_interface, can_out_interface):
 
     Assumes test_frames.test_queued_loopback works.
     """
-    database_name = 'NIXNET_example'
-    cluster_name = 'CAN_Cluster'
-    frame_name = 'CANEventFrame1'
+    database_name = "NIXNET_example"
+    cluster_name = "CAN_Cluster"
+    frame_name = "CANEventFrame1"
 
     with nixnet.FrameInQueuedSession(
-            can_in_interface,
-            database_name,
-            cluster_name,
-            frame_name) as input_session:
+        can_in_interface, database_name, cluster_name, frame_name
+    ) as input_session:
         with nixnet.FrameOutQueuedSession(
-                can_out_interface,
-                database_name,
-                cluster_name,
-                frame_name) as output_session:
+            can_out_interface, database_name, cluster_name, frame_name
+        ) as output_session:
             output_session.auto_start = False
             input_session.start()
 
-            dropped_frames = [
-                types.CanFrame(66, constants.FrameType.CAN_DATA, b'\x01\x02\x03\x04')]
+            dropped_frames = [types.CanFrame(66, constants.FrameType.CAN_DATA, b"\x01\x02\x03\x04")]
             output_session.frames.write(dropped_frames)
 
             expected_frames = [
-                types.CanFrame(66, constants.FrameType.CAN_DATA, b'\x05\x06\x08\x09')]
+                types.CanFrame(66, constants.FrameType.CAN_DATA, b"\x05\x06\x08\x09")
+            ]
             output_session.frames.write(expected_frames)
 
             expected_frames = dropped_frames + expected_frames
@@ -272,34 +261,30 @@ def test_flush_baseline(can_in_interface, can_out_interface):
 
 @pytest.mark.integration
 def test_flush_output_queue(can_in_interface, can_out_interface):
-    """Verifies that `flush` drops frames in the output queue
+    """Verifies that `flush` drops frames in the output queue.
 
     Assumes test_frames.test_queued_loopback works.
     """
-    database_name = 'NIXNET_example'
-    cluster_name = 'CAN_Cluster'
-    frame_name = 'CANEventFrame1'
+    database_name = "NIXNET_example"
+    cluster_name = "CAN_Cluster"
+    frame_name = "CANEventFrame1"
 
     with nixnet.FrameInQueuedSession(
-            can_in_interface,
-            database_name,
-            cluster_name,
-            frame_name) as input_session:
+        can_in_interface, database_name, cluster_name, frame_name
+    ) as input_session:
         with nixnet.FrameOutQueuedSession(
-                can_out_interface,
-                database_name,
-                cluster_name,
-                frame_name) as output_session:
+            can_out_interface, database_name, cluster_name, frame_name
+        ) as output_session:
             output_session.auto_start = False
             input_session.start()
 
-            dropped_frames = [
-                types.CanFrame(66, constants.FrameType.CAN_DATA, b'\x01\x02\x03\x04')]
+            dropped_frames = [types.CanFrame(66, constants.FrameType.CAN_DATA, b"\x01\x02\x03\x04")]
             output_session.frames.write(dropped_frames)
             output_session.flush()
 
             expected_frames = [
-                types.CanFrame(66, constants.FrameType.CAN_DATA, b'\x05\x06\x08\x09')]
+                types.CanFrame(66, constants.FrameType.CAN_DATA, b"\x05\x06\x08\x09")
+            ]
             output_session.frames.write(expected_frames)
 
             output_session.start()
@@ -322,15 +307,13 @@ def test_wait_for_intf_communicating(can_in_interface):
 
     Assumes test_frames.test_queued_loopback works.
     """
-    database_name = 'NIXNET_example'
-    cluster_name = 'CAN_Cluster'
-    frame_name = 'CANEventFrame1'
+    database_name = "NIXNET_example"
+    cluster_name = "CAN_Cluster"
+    frame_name = "CANEventFrame1"
 
     with nixnet.FrameInQueuedSession(
-            can_in_interface,
-            database_name,
-            cluster_name,
-            frame_name) as input_session:
+        can_in_interface, database_name, cluster_name, frame_name
+    ) as input_session:
         input_session.start()
         input_session.wait_for_intf_communicating()
 
@@ -353,36 +336,33 @@ def test_wait_for_transmit_complete(can_in_interface, can_out_interface):
 
     Assumes test_frames.test_queued_loopback works.
     """
-    database_name = 'NIXNET_example'
-    cluster_name = 'CAN_Cluster'
-    frame_name = 'CANEventFrame1'
+    database_name = "NIXNET_example"
+    cluster_name = "CAN_Cluster"
+    frame_name = "CANEventFrame1"
 
     with nixnet.FrameInQueuedSession(
-            can_in_interface,
-            database_name,
-            cluster_name,
-            frame_name) as input_session:
+        can_in_interface, database_name, cluster_name, frame_name
+    ) as input_session:
         with nixnet.FrameOutQueuedSession(
-                can_out_interface,
-                database_name,
-                cluster_name,
-                frame_name) as output_session:
+            can_out_interface, database_name, cluster_name, frame_name
+        ) as output_session:
             output_session.auto_start = False
             input_session.start()
 
             expected_frames = [
-                types.CanFrame(66, constants.FrameType.CAN_DATA, b'\x01\x02\x03\x04'),
-                types.CanFrame(66, constants.FrameType.CAN_DATA, b'\x05\x06\x08\x09'),
-                types.CanFrame(66, constants.FrameType.CAN_DATA, b'\x01\x02\x03\x04'),
-                types.CanFrame(66, constants.FrameType.CAN_DATA, b'\x05\x06\x08\x09'),
-                types.CanFrame(66, constants.FrameType.CAN_DATA, b'\x01\x02\x03\x04'),
-                types.CanFrame(66, constants.FrameType.CAN_DATA, b'\x05\x06\x08\x09'),
-                types.CanFrame(66, constants.FrameType.CAN_DATA, b'\x01\x02\x03\x04'),
-                types.CanFrame(66, constants.FrameType.CAN_DATA, b'\x05\x06\x08\x09'),
-                types.CanFrame(66, constants.FrameType.CAN_DATA, b'\x01\x02\x03\x04'),
-                types.CanFrame(66, constants.FrameType.CAN_DATA, b'\x05\x06\x08\x09'),
-                types.CanFrame(66, constants.FrameType.CAN_DATA, b'\x01\x02\x03\x04'),
-                types.CanFrame(66, constants.FrameType.CAN_DATA, b'\x05\x06\x08\x09')]
+                types.CanFrame(66, constants.FrameType.CAN_DATA, b"\x01\x02\x03\x04"),
+                types.CanFrame(66, constants.FrameType.CAN_DATA, b"\x05\x06\x08\x09"),
+                types.CanFrame(66, constants.FrameType.CAN_DATA, b"\x01\x02\x03\x04"),
+                types.CanFrame(66, constants.FrameType.CAN_DATA, b"\x05\x06\x08\x09"),
+                types.CanFrame(66, constants.FrameType.CAN_DATA, b"\x01\x02\x03\x04"),
+                types.CanFrame(66, constants.FrameType.CAN_DATA, b"\x05\x06\x08\x09"),
+                types.CanFrame(66, constants.FrameType.CAN_DATA, b"\x01\x02\x03\x04"),
+                types.CanFrame(66, constants.FrameType.CAN_DATA, b"\x05\x06\x08\x09"),
+                types.CanFrame(66, constants.FrameType.CAN_DATA, b"\x01\x02\x03\x04"),
+                types.CanFrame(66, constants.FrameType.CAN_DATA, b"\x05\x06\x08\x09"),
+                types.CanFrame(66, constants.FrameType.CAN_DATA, b"\x01\x02\x03\x04"),
+                types.CanFrame(66, constants.FrameType.CAN_DATA, b"\x05\x06\x08\x09"),
+            ]
 
             output_session.start()
             initial = time.time()
@@ -407,15 +387,13 @@ def test_wait_for_intf_remote_wakeup(can_in_interface, can_out_interface):
 
     Assumes test_frames.test_queued_loopback works.
     """
-    database_name = 'NIXNET_example'
-    cluster_name = 'CAN_Cluster'
-    frame_name = 'CANEventFrame1'
+    database_name = "NIXNET_example"
+    cluster_name = "CAN_Cluster"
+    frame_name = "CANEventFrame1"
 
     with nixnet.FrameInQueuedSession(
-            can_in_interface,
-            database_name,
-            cluster_name,
-            frame_name) as input_session:
+        can_in_interface, database_name, cluster_name, frame_name
+    ) as input_session:
         input_session.start()
         input_session.intf.can_tcvr_state = constants.CanTcvrState.SLEEP
         assert input_session.can_comm.sleep
@@ -431,36 +409,34 @@ def test_wait_for_intf_remote_wakeup(can_in_interface, can_out_interface):
 @pytest.mark.integration
 def test_connect_terminals_failures(can_in_interface):
     """Verifies connect_terminals fails when expected to."""
-    database_name = 'NIXNET_example'
-    cluster_name = 'CAN_Cluster'
-    frame_name = 'CANEventFrame1'
+    database_name = "NIXNET_example"
+    cluster_name = "CAN_Cluster"
+    frame_name = "CANEventFrame1"
 
     with nixnet.FrameInQueuedSession(
-            can_in_interface,
-            database_name,
-            cluster_name,
-            frame_name) as input_session:
+        can_in_interface, database_name, cluster_name, frame_name
+    ) as input_session:
         with pytest.raises(errors.XnetError) as excinfo:
             input_session.connect_terminals("FrontPanel0", "FrontPanel1")
         assert excinfo.value.error_type in [
             constants.Err.SYNCHRONIZATION_NOT_ALLOWED,
-            constants.Err.INVALID_SYNCHRONIZATION_COMBINATION]
+            constants.Err.INVALID_SYNCHRONIZATION_COMBINATION,
+        ]
 
 
 @pytest.mark.integration
 def test_disconnect_terminals_failures(can_in_interface):
     """Verifies disconnect_terminals fails when expected to."""
-    database_name = 'NIXNET_example'
-    cluster_name = 'CAN_Cluster'
-    frame_name = 'CANEventFrame1'
+    database_name = "NIXNET_example"
+    cluster_name = "CAN_Cluster"
+    frame_name = "CANEventFrame1"
 
     with nixnet.FrameInQueuedSession(
-            can_in_interface,
-            database_name,
-            cluster_name,
-            frame_name) as input_session:
+        can_in_interface, database_name, cluster_name, frame_name
+    ) as input_session:
         with pytest.raises(errors.XnetError) as excinfo:
             input_session.disconnect_terminals("FrontPanel0", "FrontPanel1")
         assert excinfo.value.error_type in [
             constants.Err.SYNCHRONIZATION_NOT_ALLOWED,
-            constants.Err.INVALID_SYNCHRONIZATION_COMBINATION]
+            constants.Err.INVALID_SYNCHRONIZATION_COMBINATION,
+        ]

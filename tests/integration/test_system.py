@@ -3,9 +3,7 @@ import time
 import pytest  # type: ignore
 
 import nixnet
-from nixnet import constants
-from nixnet import errors
-from nixnet import system
+from nixnet import constants, errors, system
 
 
 @pytest.mark.integration
@@ -280,7 +278,7 @@ def test_databases_equality(custom_database_path):
 @pytest.mark.integration
 def test_databases_modify(custom_database_path):
     with system.System() as sys:
-        database_alias = 'test_database'
+        database_alias = "test_database"
         default_baud_rate = 750000
 
         assert database_alias not in sys.databases  # pre-req
@@ -289,8 +287,8 @@ def test_databases_modify(custom_database_path):
         sys.databases.add_alias(database_alias, custom_database_path, default_baud_rate)
         assert database_alias in sys.databases
         assert len(sys.databases) == (initial_alias_len + 1)
-        print(sys.databases['test_database'].filepath)
+        print(sys.databases["test_database"].filepath)
 
-        del sys.databases['test_database']
+        del sys.databases["test_database"]
         assert database_alias not in sys.databases  # pre-req
         assert len(sys.databases) == initial_alias_len

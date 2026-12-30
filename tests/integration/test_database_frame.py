@@ -1,17 +1,15 @@
 import pytest  # type: ignore
 
-from nixnet import constants
-from nixnet import database
-from nixnet import errors
+from nixnet import constants, database, errors
 
 
 @pytest.mark.integration
 def test_database_frame_container():
-    with database.Database('NIXNET_example') as db:
-        cluster = db.clusters['CAN_Cluster']  # type: database.Cluster
-        frame_1 = cluster.frames['CANCyclicFrame1']  # type: database.Frame
-        frame_2 = cluster.frames['CANCyclicFrame1']  # type: database.Frame
-        frame_3 = cluster.frames['CANCyclicFrame2']  # type: database.Frame
+    with database.Database("NIXNET_example") as db:
+        cluster = db.clusters["CAN_Cluster"]  # type: database.Cluster
+        frame_1 = cluster.frames["CANCyclicFrame1"]  # type: database.Frame
+        frame_2 = cluster.frames["CANCyclicFrame1"]  # type: database.Frame
+        frame_3 = cluster.frames["CANCyclicFrame2"]  # type: database.Frame
 
         # test dunders
         assert frame_1 == frame_2
@@ -22,16 +20,16 @@ def test_database_frame_container():
 
 @pytest.mark.integration
 def test_database_frame_functions():
-    with database.Database('NIXNET_example') as db:
-        frame = db.find(database.Frame, 'CANCyclicFrame1')  # type: database.Frame
+    with database.Database("NIXNET_example") as db:
+        frame = db.find(database.Frame, "CANCyclicFrame1")  # type: database.Frame
         frame.check_config_status()
-        frame.find(database.Signal, 'CANCyclicSignal1')
+        frame.find(database.Signal, "CANCyclicSignal1")
 
 
 @pytest.mark.integration
 def test_database_frame_properties_common():
-    with database.Database('NIXNET_example') as db:
-        frame = db.find(database.Frame, 'CANCyclicFrame1')  # type: database.Frame
+    with database.Database("NIXNET_example") as db:
+        frame = db.find(database.Frame, "CANCyclicFrame1")  # type: database.Frame
 
         # test references
         print(frame.cluster)
@@ -44,10 +42,10 @@ def test_database_frame_properties_common():
 
         # test setters
         frame.application_protocol = constants.AppProtocol.NONE
-        frame.comment = 'This is a comment.'
+        frame.comment = "This is a comment."
         frame.default_payload = list(frame.default_payload)
         frame.id = frame.id
-        frame.name = 'NewFrameName'
+        frame.name = "NewFrameName"
         frame.payload_len = frame.payload_len
         frame.variable_payload = frame.variable_payload
 
@@ -60,8 +58,8 @@ def test_database_frame_properties_common():
 
 @pytest.mark.integration
 def test_database_frame_properties_can():
-    with database.Database('NIXNET_example') as db:
-        frame = db.find(database.Frame, 'CANCyclicFrame1')  # type: database.Frame
+    with database.Database("NIXNET_example") as db:
+        frame = db.find(database.Frame, "CANCyclicFrame1")  # type: database.Frame
         frame.can_ext_id = frame.can_ext_id
         frame.can_tx_time = frame.can_tx_time
         frame.can_timing_type = constants.FrmCanTiming.CYCLIC_DATA
@@ -70,6 +68,6 @@ def test_database_frame_properties_can():
 
 @pytest.mark.integration
 def test_database_frame_properties_lin():
-    with database.Database('NIXNET_exampleLDF') as db:
-        frame = db.find(database.Frame, 'MasterFrame1')  # type: database.Frame
+    with database.Database("NIXNET_exampleLDF") as db:
+        frame = db.find(database.Frame, "MasterFrame1")  # type: database.Frame
         print(frame.lin_checksum)

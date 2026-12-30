@@ -1,8 +1,6 @@
 import pytest  # type: ignore
 
-from nixnet import constants
-from nixnet import convert
-from nixnet import errors
+from nixnet import constants, convert, errors
 
 
 def raise_code(code):
@@ -11,18 +9,16 @@ def raise_code(code):
 
 @pytest.mark.integration
 def test_session_container():
-    database_name = 'NIXNET_example'
-    cluster_name = 'CAN_Cluster'
-    signals = ['CANEventSignal1', 'CANEventSignal2']
+    database_name = "NIXNET_example"
+    cluster_name = "CAN_Cluster"
+    signals = ["CANEventSignal1", "CANEventSignal2"]
 
     with convert.SignalConversionSinglePointSession(
-            database_name,
-            cluster_name,
-            signals) as session:
+        database_name, cluster_name, signals
+    ) as session:
         with convert.SignalConversionSinglePointSession(
-                database_name,
-                cluster_name,
-                signals) as dup_session:
+            database_name, cluster_name, signals
+        ) as dup_session:
             assert session == session
             assert not (session == dup_session)
             assert not (session == 1)
@@ -47,14 +43,13 @@ def test_session_properties():
     for the intended side-effect.  That'll be a massive undertaking.  For now,
     ensure they are settable and getttable.
     """
-    database_name = 'NIXNET_example'
-    cluster_name = 'CAN_Cluster'
-    signals = ['CANEventSignal1', 'CANEventSignal2']
+    database_name = "NIXNET_example"
+    cluster_name = "CAN_Cluster"
+    signals = ["CANEventSignal1", "CANEventSignal2"]
 
     with convert.SignalConversionSinglePointSession(
-            database_name,
-            cluster_name,
-            signals) as session:
+        database_name, cluster_name, signals
+    ) as session:
         assert session.database_name == database_name
         assert session.cluster_name == cluster_name
         assert session.mode == constants.CreateSessionMode.SIGNAL_CONVERSION_SINGLE_POINT
@@ -64,14 +59,13 @@ def test_session_properties():
 
 @pytest.mark.integration
 def test_conversion_roundtrip():
-    database_name = 'NIXNET_example'
-    cluster_name = 'CAN_Cluster'
-    signal_names = ['CANEventSignal1', 'CANEventSignal2']
+    database_name = "NIXNET_example"
+    cluster_name = "CAN_Cluster"
+    signal_names = ["CANEventSignal1", "CANEventSignal2"]
 
     with convert.SignalConversionSinglePointSession(
-            database_name,
-            cluster_name,
-            signal_names) as session:
+        database_name, cluster_name, signal_names
+    ) as session:
 
         expected_signals = [2, 3]
         frames = session.convert_signals_to_frames(expected_signals)
@@ -82,15 +76,20 @@ def test_conversion_roundtrip():
 
 @pytest.mark.integration
 def test_conversion_multiframe():
-    database_name = 'NIXNET_example'
-    cluster_name = 'CAN_Cluster'
-    signal_names = ['CANCyclicSignal1', 'CANCyclicSignal3', 'CANEventSignal2', 'CANEventSignal4',
-                    'Speedometer', 'TransmissionOilTemp']
+    database_name = "NIXNET_example"
+    cluster_name = "CAN_Cluster"
+    signal_names = [
+        "CANCyclicSignal1",
+        "CANCyclicSignal3",
+        "CANEventSignal2",
+        "CANEventSignal4",
+        "Speedometer",
+        "TransmissionOilTemp",
+    ]
 
     with convert.SignalConversionSinglePointSession(
-            database_name,
-            cluster_name,
-            signal_names) as session:
+        database_name, cluster_name, signal_names
+    ) as session:
 
         expected_signals = [2, 3, 4, 5, 39.06, 16]
         frames = session.convert_signals_to_frames(expected_signals)

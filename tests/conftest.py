@@ -1,29 +1,41 @@
+"""Pytest configuration and fixtures for the test suite."""
+
 import os
 
 import pytest  # type: ignore
 
 
 def pytest_addoption(parser):
+    """Register command-line options for test interfaces."""
     parser.addoption(
-        "--can-out-interface", default="None",
+        "--can-out-interface",
+        default="None",
         action="store",
-        help="The CAN interface to use with the tests")
+        help="The CAN interface to use with the tests",
+    )
     parser.addoption(
-        "--can-in-interface", default="None",
+        "--can-in-interface",
+        default="None",
         action="store",
-        help="The CAN interface to use with the tests")
+        help="The CAN interface to use with the tests",
+    )
     parser.addoption(
-        "--lin-out-interface", default="None",
+        "--lin-out-interface",
+        default="None",
         action="store",
-        help="The LIN interface to use with the tests")
+        help="The LIN interface to use with the tests",
+    )
     parser.addoption(
-        "--lin-in-interface", default="None",
+        "--lin-in-interface",
+        default="None",
         action="store",
-        help="The LIN interface to use with the tests")
+        help="The LIN interface to use with the tests",
+    )
 
 
 @pytest.fixture
 def can_in_interface(request):
+    """Return the configured CAN input interface or skip if unavailable."""
     interface = request.config.getoption("--can-in-interface")
     if interface.lower() == "none":
         pytest.skip("Test requires a CAN board")
@@ -32,6 +44,7 @@ def can_in_interface(request):
 
 @pytest.fixture
 def can_out_interface(request):
+    """Return the configured CAN output interface or skip if unavailable."""
     interface = request.config.getoption("--can-out-interface")
     if interface.lower() == "none":
         pytest.skip("Test requires a CAN board")
@@ -40,6 +53,7 @@ def can_out_interface(request):
 
 @pytest.fixture
 def lin_in_interface(request):
+    """Return the configured LIN input interface or skip if unavailable."""
     interface = request.config.getoption("--lin-in-interface")
     if interface.lower() == "none":
         pytest.skip("Test requires a LIN board")
@@ -48,6 +62,7 @@ def lin_in_interface(request):
 
 @pytest.fixture
 def lin_out_interface(request):
+    """Return the configured LIN output interface or skip if unavailable."""
     interface = request.config.getoption("--lin-out-interface")
     if interface.lower() == "none":
         pytest.skip("Test requires a LIN board")
@@ -56,7 +71,8 @@ def lin_out_interface(request):
 
 @pytest.fixture
 def custom_database_path():
+    """Return the path to the custom database used by tests."""
     tests_path = os.path.dirname(__file__)
     root_path = os.path.dirname(tests_path)
-    database_path = os.path.join(root_path, 'nixnet_examples', 'databases', 'custom_database.dbc')
+    database_path = os.path.join(root_path, "nixnet_examples", "databases", "custom_database.dbc")
     return database_path
