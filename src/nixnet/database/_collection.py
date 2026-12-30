@@ -1,12 +1,10 @@
-﻿from collections.abc import Mapping
-import typing  # NOQA: F401
+﻿import typing  # NOQA: F401
+from collections.abc import Mapping
 
 import six
 
-from nixnet import _cprops
-from nixnet import _funcs
+from nixnet import _cprops, _funcs
 from nixnet import constants  # NOQA: F401
-
 from nixnet.database import _database_object  # NOQA: F401
 
 
@@ -15,15 +13,18 @@ class DbCollection(Mapping):
 
     def __init__(self, handle, db_type, prop_id, factory):
         # type: (int, constants.ObjectClass, int, typing.Any) -> None
+        """Initialize a collection for objects of the given database class."""
         self._handle = handle
         self._type = db_type
         self._prop_id = prop_id
         self._factory = factory
 
     def __repr__(self):
-        return '{}(handle={}, db_type={})'.format(type(self).__name__, self._handle, self._type)
+        """Return a representation containing the collection handle and object class."""
+        return "{}(handle={}, db_type={})".format(type(self).__name__, self._handle, self._type)
 
     def __eq__(self, other):
+        """Compare collections by their handle and child-reference property."""
         if isinstance(other, self.__class__):
             sys_other = typing.cast(DbCollection, other)
             return self._handle == sys_other._handle and self._prop_id == sys_other._prop_id
@@ -31,6 +32,7 @@ class DbCollection(Mapping):
             return NotImplemented
 
     def __ne__(self, other):
+        """Return whether this collection differs from another collection."""
         result = self.__eq__(other)
         if result is NotImplemented:
             return result
@@ -38,12 +40,15 @@ class DbCollection(Mapping):
             return not result
 
     def __hash__(self):
+        """Return a hash based on the collection handle."""
         return hash(self._handle)
 
     def __len__(self):
+        """Return the number of database objects in the collection."""
         return _cprops.get_database_ref_array_len(self._handle, self._prop_id)
 
     def __iter__(self):
+        """Iterate over the names of database objects in the collection."""
         return self.keys()
 
     def __getitem__(self, index):
@@ -61,6 +66,7 @@ class DbCollection(Mapping):
             raise TypeError(index)
 
     def __delitem__(self, index):
+        """Delete the named database object from the collection."""
         ref = _funcs.nxdb_find_object(self._handle, self._type, index)
         _funcs.nxdb_delete_object(ref)
 
@@ -96,6 +102,7 @@ class DbCollection(Mapping):
 
         Args:
             name(str): Name of the new database object.
+
         Returns:
             ``DatabaseObject``: An instance of the new database object.
         """

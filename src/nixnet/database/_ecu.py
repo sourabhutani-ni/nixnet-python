@@ -1,36 +1,29 @@
 import typing  # NOQA: F401
 
-from nixnet import _errors
-from nixnet import _props
-from nixnet import constants
-
-from nixnet.database import _cluster
-from nixnet.database import _database_object
-from nixnet.database import _dbc_attributes
-from nixnet.database import _frame
+from nixnet import _errors, _props, constants
+from nixnet.database import _cluster, _database_object, _dbc_attributes, _frame
 
 
 class Ecu(_database_object.DatabaseObject):
-    """Database ECU"""
+    """Database ECU."""
 
-    def __init__(
-            self,
-            **kwargs  # type: int
-    ):
-        # type: (...) -> None
-        if not kwargs or '_handle' not in kwargs:
+    def __init__(self, **kwargs: int) -> None:
+        """Initialize the ECU using its database handle."""
+        if not kwargs or "_handle" not in kwargs:
             raise TypeError()
 
-        self._handle = kwargs['_handle']
+        self._handle = kwargs["_handle"]
         self._dbc_attributes = None  # type: typing.Optional[_dbc_attributes.DbcAttributeCollection]
 
     def __eq__(self, other):
+        """Compare ECUs by their database handles."""
         if isinstance(other, self.__class__):
             return self._handle == other._handle
         else:
             return NotImplemented
 
     def __ne__(self, other):
+        """Return whether this ECU differs from another ECU."""
         result = self.__eq__(other)
         if result is NotImplemented:
             return result
@@ -38,10 +31,12 @@ class Ecu(_database_object.DatabaseObject):
             return not result
 
     def __hash__(self):
+        """Return a hash based on the database handle."""
         return hash(self._handle)
 
     def __repr__(self):
-        return '{}(handle={})'.format(type(self).__name__, self._handle)
+        """Return a representation containing the ECU handle."""
+        return "{}(handle={})".format(type(self).__name__, self._handle)
 
     def check_config_status(self):
         # type: () -> None
@@ -101,7 +96,8 @@ class Ecu(_database_object.DatabaseObject):
         Lowercase letters, uppercase letters, numbers,
         and the underscore (_) are valid characters for the short name.
         The space ( ), period (.), and other special characters are not supported within the name.
-        The short name must begin with a letter (uppercase or lowercase) or underscore, and not a number.
+        The short name must begin with a letter (uppercase or lowercase) or underscore, and not
+        a number.
         The short name is limited to 128 characters.
 
         An ECU name must be unique for all ECUs in a cluster.
@@ -120,7 +116,7 @@ class Ecu(_database_object.DatabaseObject):
     @property
     def rx_frms(self):
         # type: () -> typing.Iterable[_frame.Frame]
-        """list of :any:`Frame<_frame.Frame>`: Get or set a list of frames the ECU receives.
+        """List of :any:`Frame<_frame.Frame>`: Get or set a list of frames the ECU receives.
 
         This property defines all frames the ECU receives.
         All frames an ECU receives in a given cluster must be defined in the same cluster.
@@ -137,7 +133,7 @@ class Ecu(_database_object.DatabaseObject):
     @property
     def tx_frms(self):
         # type: () -> typing.Iterable[_frame.Frame]
-        """list of :any:`Frame<_frame.Frame>`: Get or set a list of frames the ECU transmits.
+        """List of :any:`Frame<_frame.Frame>`: Get or set a list of frames the ECU transmits.
 
         This property defines all frames the ECU transmits.
         All frames an ECU transmits in a given cluster must be defined in the same cluster.
@@ -153,14 +149,17 @@ class Ecu(_database_object.DatabaseObject):
 
     @property
     def flex_ray_is_coldstart(self):
+        """Return whether this ECU is configured as a FlexRay cold-start node."""
         return _props.get_ecu_flex_ray_is_coldstart(self._handle)
 
     @property
     def flex_ray_startup_frame_ref(self):
+        """Return the reference to this ECU's FlexRay startup frame."""
         return _props.get_ecu_flex_ray_startup_frame_ref(self._handle)
 
     @property
     def flex_ray_wakeup_ptrn(self):
+        """Get or set this ECU's FlexRay wakeup pattern."""
         return _props.get_ecu_flex_ray_wakeup_ptrn(self._handle)
 
     @flex_ray_wakeup_ptrn.setter
@@ -169,6 +168,7 @@ class Ecu(_database_object.DatabaseObject):
 
     @property
     def flex_ray_wakeup_chs(self):
+        """Get or set the FlexRay wakeup channels configured for this ECU."""
         return _props.get_ecu_flex_ray_wakeup_chs(self._handle)
 
     @flex_ray_wakeup_chs.setter
@@ -177,6 +177,7 @@ class Ecu(_database_object.DatabaseObject):
 
     @property
     def flex_ray_connected_chs(self):
+        """Get or set the FlexRay channels to which this ECU is connected."""
         return _props.get_ecu_flex_ray_connected_chs(self._handle)
 
     @flex_ray_connected_chs.setter

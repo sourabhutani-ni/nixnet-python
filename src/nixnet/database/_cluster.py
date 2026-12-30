@@ -1,52 +1,53 @@
 import typing  # NOQA: F401
 
-from nixnet import _cconsts
-from nixnet import _errors
-from nixnet import _funcs
-from nixnet import _props
-from nixnet import constants
-
-from nixnet.database import _collection
-from nixnet.database import _database_object
-from nixnet.database import _dbc_attributes
-from nixnet.database import _find_object
-from nixnet.database import _signal
+from nixnet import _cconsts, _errors, _funcs, _props, constants
+from nixnet.database import (
+    _collection,
+    _database_object,
+    _dbc_attributes,
+    _find_object,
+    _signal,
+)
 
 
 class Cluster(_database_object.DatabaseObject):
-    """Database cluster"""
+    """Database cluster."""
 
-    def __init__(
-            self,
-            **kwargs  # type: int
-    ):
-        # type: (...) -> None
-        if not kwargs or '_handle' not in kwargs:
+    def __init__(self, **kwargs: int) -> None:
+        """Initialize the cluster and its child-object collections."""
+        if not kwargs or "_handle" not in kwargs:
             raise TypeError()
 
-        self._handle = kwargs['_handle']
+        self._handle = kwargs["_handle"]
         self._dbc_attributes = None  # type: typing.Optional[_dbc_attributes.DbcAttributeCollection]
 
-        from nixnet.database import _ecu
-        from nixnet.database import _frame
-        from nixnet.database import _lin_sched
-        from nixnet.database import _pdu
+        from nixnet.database import _ecu, _frame, _lin_sched, _pdu
+
         self._ecus = _collection.DbCollection(
-            self._handle, constants.ObjectClass.ECU, _cconsts.NX_PROP_CLST_ECU_REFS, _ecu.Ecu)
+            self._handle, constants.ObjectClass.ECU, _cconsts.NX_PROP_CLST_ECU_REFS, _ecu.Ecu
+        )
         self._frames = _collection.DbCollection(
-            self._handle, constants.ObjectClass.FRAME, _cconsts.NX_PROP_CLST_FRM_REFS, _frame.Frame)
+            self._handle, constants.ObjectClass.FRAME, _cconsts.NX_PROP_CLST_FRM_REFS, _frame.Frame
+        )
         self._lin_sched = _collection.DbCollection(
-            self._handle, constants.ObjectClass.LIN_SCHED, _cconsts.NX_PROP_CLST_LIN_SCHEDULES, _lin_sched.LinSched)
+            self._handle,
+            constants.ObjectClass.LIN_SCHED,
+            _cconsts.NX_PROP_CLST_LIN_SCHEDULES,
+            _lin_sched.LinSched,
+        )
         self._pdus = _collection.DbCollection(
-            self._handle, constants.ObjectClass.PDU, _cconsts.NX_PROP_CLST_PDU_REFS, _pdu.Pdu)
+            self._handle, constants.ObjectClass.PDU, _cconsts.NX_PROP_CLST_PDU_REFS, _pdu.Pdu
+        )
 
     def __eq__(self, other):
+        """Compare clusters by their database handles."""
         if isinstance(other, self.__class__):
             return self._handle == other._handle
         else:
             return NotImplemented
 
     def __ne__(self, other):
+        """Return whether this cluster differs from another cluster."""
         result = self.__eq__(other)
         if result is NotImplemented:
             return result
@@ -54,10 +55,12 @@ class Cluster(_database_object.DatabaseObject):
             return not result
 
     def __hash__(self):
+        """Return a hash based on the database handle."""
         return hash(self._handle)
 
     def __repr__(self):
-        return '{}(handle={})'.format(type(self).__name__, self._handle)
+        """Return a representation containing the cluster handle."""
+        return "{}(handle={})".format(type(self).__name__, self._handle)
 
     def check_config_status(self):
         # type: () -> None
@@ -92,9 +95,9 @@ class Cluster(_database_object.DatabaseObject):
         _funcs.nxdb_save_database(self._handle, db_filepath)
 
     def find(
-            self,
-            object_class,  # type: typing.Type[_database_object.DatabaseObject]
-            object_name,  # type: typing.Text
+        self,
+        object_class,  # type: typing.Type[_database_object.DatabaseObject]
+        object_name,  # type: typing.Text
     ):
         # type: (...) -> _database_object.DatabaseObject
         """Finds an object in the database.
@@ -118,7 +121,8 @@ class Cluster(_database_object.DatabaseObject):
         If not, you must include the :any:`Frame<_frame.Frame>` name as a prefix,
         such as ``myFrameA.mySignal``.
 
-        NI-XNET supports the following subclasses of ``DatabaseObject`` as arguments for ``object_class``:
+        NI-XNET supports the following subclasses of ``DatabaseObject`` as arguments for
+        ``object_class``:
 
         *   :any:`nixnet.database.Cluster<Cluster>`
         *   :any:`nixnet.database.Frame<_frame.Frame>`
@@ -132,20 +136,18 @@ class Cluster(_database_object.DatabaseObject):
         Args:
             object_class(``DatabaseObject``): The class of the object to find.
             object_name(str): The name of the object to find.
+
         Returns:
             An instance of the found object.
+
         Raises:
             ValueError: Unsupported value provided for argument ``object_class``.
             :any:`XnetError`: The object is not found.
+
         """
         return _find_object.find_object(self._handle, object_class, object_name)
 
-    def merge(
-            self,
-            source_obj,
-            copy_mode,
-            prefix,
-            wait_for_complete):
+    def merge(self, source_obj, copy_mode, prefix, wait_for_complete):
         # type: (typing.Any, constants.Merge, typing.Text, bool) -> int
         """Merges database objects and related subobjects from the source to this cluster.
 
@@ -171,7 +173,8 @@ class Cluster(_database_object.DatabaseObject):
 
         **Example**
 
-        Target frame F1(v1) has signals S1 and S2(v1). Source frame F1(v2) has signals S2(v2) and S3.
+        Target frame F1(v1) has signals S1 and S2(v1). Source frame F1(v2) has signals
+        S2(v2) and S3.
 
         (v1) and (v2) are two versions of one object with same name, but with different properties.
 
@@ -186,7 +189,8 @@ class Cluster(_database_object.DatabaseObject):
 
         Depending on the number of contained objects in the source and destination clusters,
         the execution can take a longer time.
-        If ``wait_for_complete`` is ``True``, this function waits until the merging process gets completed.
+        If ``wait_for_complete`` is ``True``, this function waits until the merging process
+        gets completed.
         If the execution completes without errors,
         ``perecent_complete`` returns ``100``.
         If ``wait_for_complete`` is ``False``,
@@ -203,10 +207,14 @@ class Cluster(_database_object.DatabaseObject):
                 object with the same name and type exists in this cluster.
             wait_for_complete(bool): Determines whether the function returns directly
                 or waits until the entire transmission is completed.
+
         Returns:
-            int: A value which indicates the merging progress as a percentage. ``100`` indicates completion.
+            int: A value which indicates the merging progress as a percentage. ``100`` indicates
+                completion.
         """
-        return _funcs.nxdb_merge(self._handle, source_obj._handle, copy_mode.value, prefix, wait_for_complete)
+        return _funcs.nxdb_merge(
+            self._handle, source_obj._handle, copy_mode.value, prefix, wait_for_complete
+        )
 
     @property
     def baud_rate(self):
@@ -255,6 +263,7 @@ class Cluster(_database_object.DatabaseObject):
     @property
     def database_ref(self):
         # type: () -> int
+        """Return the database reference associated with this cluster."""
         # todo: return a Database object here
         handle = _props.get_cluster_database_ref(self._handle)
         return handle
@@ -280,7 +289,7 @@ class Cluster(_database_object.DatabaseObject):
     @property
     def frames(self):
         # type: () -> _collection.DbCollection
-        """:any:`DbCollection`: Returns a collection of :any:`Frame<_frame.Frame>` objects in this cluster.
+        """:any:`DbCollection`: Frames in this cluster.
 
         A frame is assigned to a cluster when the frame object is created.
         You cannot change this assignment afterwards.
@@ -295,7 +304,8 @@ class Cluster(_database_object.DatabaseObject):
         Lowercase letters, uppercase letters, numbers,
         and the underscore (_) are valid characters for the short name.
         The space ( ), period (.), and other special characters are not supported within the name.
-        The short name must begin with a letter (uppercase or lowercase) or underscore, and not a number.
+        The short name must begin with a letter (uppercase or lowercase) or underscore, and not
+        a number.
         The short name is limited to 128 characters.
 
         If you use a FIBEX file, the short name comes from the file.
@@ -321,7 +331,7 @@ class Cluster(_database_object.DatabaseObject):
     @property
     def pdus(self):
         # type: () -> _collection.DbCollection
-        """:any:`DbCollection`: Returns a collection of :any:`Pdu<_pdu.Pdu>` objects in this cluster.
+        """:any:`DbCollection`: PDUs in this cluster.
 
         A PDU is assigned to a cluster when the PDU object is created.
         You cannot change this assignment afterwards.
@@ -331,7 +341,7 @@ class Cluster(_database_object.DatabaseObject):
     @property
     def pdus_reqd(self):
         # type: () -> bool
-        """bool: Returns whether using :any:`PDUs<Pdu>` in the database API is required for this cluster.
+        """bool: Whether this cluster requires PDUs in the database API.
 
         If this property returns ``False``,
         it is safe to use signals as child objects of a frame without PDUs.
@@ -341,7 +351,8 @@ class Cluster(_database_object.DatabaseObject):
 
         If this property returns ``True``,
         the cluster contains PDU configuration,
-        which requires reading the PDUs as frame child objects and then signals as PDU child objects,
+        which requires reading the PDUs as frame child objects and then signals as PDU child
+        objects,
         as shown in the following figure.
 
         Internally, the database always uses PDUs,
@@ -379,7 +390,7 @@ class Cluster(_database_object.DatabaseObject):
     @property
     def sigs(self):
         # type: () -> typing.Iterable[_signal.Signal]
-        """list of :any:`Signal<_signal.Signal>`: Returns a list of all :any:`Signal<_signal.Signal>` objects in this cluster."""  # NOQA: E501
+        """List of :any:`Signal<_signal.Signal>` objects in this cluster."""
         for handle in _props.get_cluster_sig_refs(self._handle):
             yield _signal.Signal(_handle=handle)
 
@@ -397,7 +408,10 @@ class Cluster(_database_object.DatabaseObject):
     @property
     def can_fd_baud_rate(self):
         # type: () -> int
-        """int: Get or set the fast data baud rate when :any:`Cluster.can_io_mode` is ``CanIoMode.CAN_FD_BRS``.
+        """int: Fast data baud rate for CAN FD BRS mode.
+
+        Get or set the fast data baud rate when :any:`Cluster.can_io_mode` is
+        ``CanIoMode.CAN_FD_BRS``.
 
         Refer to the :any:`CanIoMode` for a description of ``CanIoMode.CAN_FD_BRS``.
         Use a session interface property (for example, :any:`Interface.can_fd_baud_rate`)
@@ -420,6 +434,7 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_act_pt_off(self):
+        """Get or set the FlexRay active-point offset setting."""
         return _props.get_cluster_flex_ray_act_pt_off(self._handle)
 
     @flex_ray_act_pt_off.setter
@@ -428,6 +443,7 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_cas_rx_l_max(self):
+        """Get or set the FlexRay CAS receive-low maximum setting."""
         return _props.get_cluster_flex_ray_cas_rx_l_max(self._handle)
 
     @flex_ray_cas_rx_l_max.setter
@@ -436,6 +452,7 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_channels(self):
+        """Get or set the FlexRay channel assignment for the cluster."""
         return _props.get_cluster_flex_ray_channels(self._handle)
 
     @flex_ray_channels.setter
@@ -444,6 +461,7 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_clst_drift_dmp(self):
+        """Get or set the FlexRay cluster drift-damping setting."""
         return _props.get_cluster_flex_ray_clst_drift_dmp(self._handle)
 
     @flex_ray_clst_drift_dmp.setter
@@ -452,6 +470,7 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_cold_st_ats(self):
+        """Get or set the FlexRay cold-start attempt limit."""
         return _props.get_cluster_flex_ray_cold_st_ats(self._handle)
 
     @flex_ray_cold_st_ats.setter
@@ -460,6 +479,7 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_cycle(self):
+        """Get or set the FlexRay cycle setting for the cluster."""
         return _props.get_cluster_flex_ray_cycle(self._handle)
 
     @flex_ray_cycle.setter
@@ -468,10 +488,12 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_dyn_seg_start(self):
+        """Return the start setting for the FlexRay dynamic segment."""
         return _props.get_cluster_flex_ray_dyn_seg_start(self._handle)
 
     @property
     def flex_ray_dyn_slot_idl_ph(self):
+        """Get or set the FlexRay dynamic-slot idle phase."""
         return _props.get_cluster_flex_ray_dyn_slot_idl_ph(self._handle)
 
     @flex_ray_dyn_slot_idl_ph.setter
@@ -480,14 +502,17 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_latest_usable_dyn(self):
+        """Return the latest usable dynamic slot setting."""
         return _props.get_cluster_flex_ray_latest_usable_dyn(self._handle)
 
     @property
     def flex_ray_latest_guar_dyn(self):
+        """Return the latest guaranteed dynamic slot setting."""
         return _props.get_cluster_flex_ray_latest_guar_dyn(self._handle)
 
     @property
     def flex_ray_lis_noise(self):
+        """Get or set the FlexRay listen-noise setting."""
         return _props.get_cluster_flex_ray_lis_noise(self._handle)
 
     @flex_ray_lis_noise.setter
@@ -496,6 +521,7 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_macro_per_cycle(self):
+        """Get or set the number of FlexRay macroticks per cycle."""
         return _props.get_cluster_flex_ray_macro_per_cycle(self._handle)
 
     @flex_ray_macro_per_cycle.setter
@@ -504,10 +530,12 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_macrotick(self):
+        """Return the FlexRay macrotick setting."""
         return _props.get_cluster_flex_ray_macrotick(self._handle)
 
     @property
     def flex_ray_max_wo_clk_cor_fat(self):
+        """Get or set the FlexRay maximum without clock correction for FAT."""
         return _props.get_cluster_flex_ray_max_wo_clk_cor_fat(self._handle)
 
     @flex_ray_max_wo_clk_cor_fat.setter
@@ -516,6 +544,7 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_max_wo_clk_cor_pas(self):
+        """Get or set the FlexRay maximum without clock correction for passive nodes."""
         return _props.get_cluster_flex_ray_max_wo_clk_cor_pas(self._handle)
 
     @flex_ray_max_wo_clk_cor_pas.setter
@@ -524,6 +553,7 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_minislot_act_pt(self):
+        """Get or set the FlexRay minislot action-point setting."""
         return _props.get_cluster_flex_ray_minislot_act_pt(self._handle)
 
     @flex_ray_minislot_act_pt.setter
@@ -532,6 +562,7 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_minislot(self):
+        """Get or set the FlexRay minislot duration setting."""
         return _props.get_cluster_flex_ray_minislot(self._handle)
 
     @flex_ray_minislot.setter
@@ -540,6 +571,7 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_nm_vec_len(self):
+        """Get or set the FlexRay network-management vector length."""
         return _props.get_cluster_flex_ray_nm_vec_len(self._handle)
 
     @flex_ray_nm_vec_len.setter
@@ -548,6 +580,7 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_nit(self):
+        """Get or set the FlexRay NIT duration setting."""
         return _props.get_cluster_flex_ray_nit(self._handle)
 
     @flex_ray_nit.setter
@@ -556,10 +589,12 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_nit_start(self):
+        """Return the start setting for the FlexRay NIT."""
         return _props.get_cluster_flex_ray_nit_start(self._handle)
 
     @property
     def flex_ray_num_minislt(self):
+        """Get or set the number of FlexRay minislots."""
         return _props.get_cluster_flex_ray_num_minislt(self._handle)
 
     @flex_ray_num_minislt.setter
@@ -568,6 +603,7 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_num_stat_slt(self):
+        """Get or set the number of FlexRay static slots."""
         return _props.get_cluster_flex_ray_num_stat_slt(self._handle)
 
     @flex_ray_num_stat_slt.setter
@@ -576,6 +612,7 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_off_cor_st(self):
+        """Get or set the FlexRay offset-correction start setting."""
         return _props.get_cluster_flex_ray_off_cor_st(self._handle)
 
     @flex_ray_off_cor_st.setter
@@ -584,6 +621,7 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_payld_len_dyn_max(self):
+        """Get or set the maximum FlexRay dynamic-segment payload length."""
         return _props.get_cluster_flex_ray_payld_len_dyn_max(self._handle)
 
     @flex_ray_payld_len_dyn_max.setter
@@ -592,10 +630,12 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_payld_len_max(self):
+        """Return the maximum FlexRay payload length setting."""
         return _props.get_cluster_flex_ray_payld_len_max(self._handle)
 
     @property
     def flex_ray_payld_len_st(self):
+        """Get or set the FlexRay static-segment payload length."""
         return _props.get_cluster_flex_ray_payld_len_st(self._handle)
 
     @flex_ray_payld_len_st.setter
@@ -604,6 +644,7 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_stat_slot(self):
+        """Get or set the FlexRay static-slot duration setting."""
         return _props.get_cluster_flex_ray_stat_slot(self._handle)
 
     @flex_ray_stat_slot.setter
@@ -612,6 +653,7 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_sym_win(self):
+        """Get or set the FlexRay symbol-window duration setting."""
         return _props.get_cluster_flex_ray_sym_win(self._handle)
 
     @flex_ray_sym_win.setter
@@ -620,10 +662,12 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_sym_win_start(self):
+        """Return the start setting for the FlexRay symbol window."""
         return _props.get_cluster_flex_ray_sym_win_start(self._handle)
 
     @property
     def flex_ray_sync_node_max(self):
+        """Get or set the maximum number of FlexRay synchronization nodes."""
         return _props.get_cluster_flex_ray_sync_node_max(self._handle)
 
     @flex_ray_sync_node_max.setter
@@ -632,6 +676,7 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_tss_tx(self):
+        """Get or set the FlexRay transmission start-sequence setting."""
         return _props.get_cluster_flex_ray_tss_tx(self._handle)
 
     @flex_ray_tss_tx.setter
@@ -640,6 +685,7 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_wake_sym_rx_idl(self):
+        """Get or set the FlexRay wakeup-symbol receive idle setting."""
         return _props.get_cluster_flex_ray_wake_sym_rx_idl(self._handle)
 
     @flex_ray_wake_sym_rx_idl.setter
@@ -648,6 +694,7 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_wake_sym_rx_low(self):
+        """Get or set the FlexRay wakeup-symbol receive low setting."""
         return _props.get_cluster_flex_ray_wake_sym_rx_low(self._handle)
 
     @flex_ray_wake_sym_rx_low.setter
@@ -656,6 +703,7 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_wake_sym_rx_win(self):
+        """Get or set the FlexRay wakeup-symbol receive window setting."""
         return _props.get_cluster_flex_ray_wake_sym_rx_win(self._handle)
 
     @flex_ray_wake_sym_rx_win.setter
@@ -664,6 +712,7 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_wake_sym_tx_idl(self):
+        """Get or set the FlexRay wakeup-symbol transmit idle setting."""
         return _props.get_cluster_flex_ray_wake_sym_tx_idl(self._handle)
 
     @flex_ray_wake_sym_tx_idl.setter
@@ -672,6 +721,7 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_wake_sym_tx_low(self):
+        """Get or set the FlexRay wakeup-symbol transmit low setting."""
         return _props.get_cluster_flex_ray_wake_sym_tx_low(self._handle)
 
     @flex_ray_wake_sym_tx_low.setter
@@ -680,6 +730,7 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_use_wakeup(self):
+        """Get or set whether FlexRay wakeup signaling is enabled."""
         return _props.get_cluster_flex_ray_use_wakeup(self._handle)
 
     @flex_ray_use_wakeup.setter
@@ -707,7 +758,8 @@ class Cluster(_database_object.DatabaseObject):
         This tick is referred to as the "timebase" in the LIN specification.
 
         The :any:`Ecu.lin_master` property defines the Tick property in this cluster.
-        You cannot use the Tick property when there is no LIN Master property defined in this cluster.
+        You cannot use the Tick property when there is no LIN Master property defined in this
+        cluster.
         """
         return _props.get_cluster_lin_tick(self._handle)
 
@@ -718,6 +770,7 @@ class Cluster(_database_object.DatabaseObject):
 
     @property
     def flex_ray_alw_pass_act(self):
+        """Get or set the FlexRay allow-passive-to-active setting."""
         return _props.get_cluster_flex_ray_alw_pass_act(self._handle)
 
     @flex_ray_alw_pass_act.setter

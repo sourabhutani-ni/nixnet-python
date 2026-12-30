@@ -1,18 +1,29 @@
 import typing  # NOQA: F401
 
-from nixnet import _cconsts
-from nixnet import _errors
-from nixnet import _funcs
-from nixnet import constants
+from nixnet import _cconsts, _errors, _funcs, constants
 from nixnet.database import _database_object  # NOQA: F401
 
 
 def find_object(
-        parent_handle,  # type: int
-        object_class,  # type: typing.Any
-        object_name,  # type: typing.Text
+    parent_handle,  # type: int
+    object_class,  # type: typing.Any
+    object_name,  # type: typing.Text
 ):
     # type: (...) -> _database_object.DatabaseObject
+    """Find a database object of the requested class beneath a parent object.
+
+    Args:
+        parent_handle: Handle of the parent database object.
+        object_class: Database object class to find.
+        object_name: Name of the object to find.
+
+    Returns:
+        An instance of the requested database object class.
+
+    Raises:
+        ValueError: If ``object_class`` is not supported.
+        XnetError: If no object with the requested name is found.
+    """
     from nixnet.database._cluster import Cluster
     from nixnet.database._ecu import Ecu
     from nixnet.database._frame import Frame

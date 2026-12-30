@@ -1,14 +1,7 @@
 import typing  # NOQA: F401
 
-from nixnet import _cconsts
-from nixnet import _errors
-from nixnet import _props
-from nixnet import constants
-
-from nixnet.database import _collection
-from nixnet.database import _database_object
-from nixnet.database import _find_object
-from nixnet.database import _frame
+from nixnet import _cconsts, _errors, _props, constants
+from nixnet.database import _collection, _database_object, _find_object, _frame
 
 # workaround to avoid circular imports caused by mypy type annotations
 MYPY = False
@@ -17,29 +10,33 @@ if MYPY:
 
 
 class SubFrame(_database_object.DatabaseObject):
-    """Database subframe"""
+    """Database subframe."""
 
-    def __init__(
-            self,
-            **kwargs  # type: int
-    ):
-        # type: (...) -> None
-        if not kwargs or '_handle' not in kwargs:
+    def __init__(self, **kwargs: int) -> None:
+        """Initialize the subframe and its dynamic-signal collection."""
+        if not kwargs or "_handle" not in kwargs:
             raise TypeError()
 
-        self._handle = kwargs['_handle']
+        self._handle = kwargs["_handle"]
 
         from nixnet.database import _signal
+
         self._dyn_signals = _collection.DbCollection(
-            self._handle, constants.ObjectClass.SIGNAL, _cconsts.NX_PROP_SUBFRM_DYN_SIG_REFS, _signal.Signal)
+            self._handle,
+            constants.ObjectClass.SIGNAL,
+            _cconsts.NX_PROP_SUBFRM_DYN_SIG_REFS,
+            _signal.Signal,
+        )
 
     def __eq__(self, other):
+        """Compare subframes by their database handles."""
         if isinstance(other, self.__class__):
             return self._handle == other._handle
         else:
             return NotImplemented
 
     def __ne__(self, other):
+        """Return whether this subframe differs from another subframe."""
         result = self.__eq__(other)
         if result is NotImplemented:
             return result
@@ -47,15 +44,16 @@ class SubFrame(_database_object.DatabaseObject):
             return not result
 
     def __hash__(self):
+        """Return a hash based on the database handle."""
         return hash(self._handle)
 
     def __repr__(self):
-        return '{}(handle={})'.format(type(self).__name__, self._handle)
+        """Return a representation containing the subframe handle."""
+        return "{}(handle={})".format(type(self).__name__, self._handle)
 
     def check_config_status(self):
         # type: () -> None
         """Check this subframe's configuration status.
-
 
         By default, incorrectly configured subframes in the database are not returned from
         :any:`Frame.mux_subframes` because they cannot be used in the bus communication.
@@ -71,9 +69,9 @@ class SubFrame(_database_object.DatabaseObject):
         _errors.check_for_error(status_code)
 
     def find(
-            self,
-            object_class,  # type: typing.Type[_database_object.DatabaseObject]
-            object_name,  # type: typing.Text
+        self,
+        object_class,  # type: typing.Type[_database_object.DatabaseObject]
+        object_name,  # type: typing.Text
     ):
         # type: (...) -> _database_object.DatabaseObject
         """Finds an object in the database.
@@ -97,7 +95,8 @@ class SubFrame(_database_object.DatabaseObject):
         If not, you must include the :any:`Frame<_frame.Frame>` name as a prefix,
         such as ``myFrameA.mySignal``.
 
-        NI-XNET supports the following subclasses of ``DatabaseObject`` as arguments for ``object_class``:
+        NI-XNET supports the following subclasses of ``DatabaseObject`` as arguments for
+        ``object_class``:
 
         *   :any:`nixnet.database.Cluster<Cluster>`
         *   :any:`nixnet.database.Frame<_frame.Frame>`
@@ -111,18 +110,23 @@ class SubFrame(_database_object.DatabaseObject):
         Args:
             object_class(``DatabaseObject``): The class of the object to find.
             object_name(str): The name of the object to find.
+
         Returns:
             An instance of the found object.
+
         Raises:
             ValueError: Unsupported value provided for argument ``object_class``.
             :any:`XnetError`: The object is not found.
+
         """
         return _find_object.find_object(self._handle, object_class, object_name)
 
     @property
     def dyn_signals(self):
         # type: () -> _collection.DbCollection
-        """:any:`DbCollection`: Returns a collection of dynamic :any:`Signal<_signal.Signal>` objects in the subframe.
+        """:any:`DbCollection`: Dynamic signals in the subframe.
+
+        The collection contains dynamic :any:`Signal<_signal.Signal>` objects.
 
         Those signals are transmitted when the multiplexer signal
         in the frame has the multiplexer value defined in the subframe.
@@ -164,7 +168,8 @@ class SubFrame(_database_object.DatabaseObject):
 
         *   Set a value at runtime using this property.
 
-            This is needed when you create your own in-memory database (*:memory:*) rather than use a file.
+            This is needed when you create your own in-memory database (*:memory:*) rather than
+            use a file.
             The property does not contain a default in this case,
             so you must set a valid value prior to creating a session.
         """
@@ -183,7 +188,8 @@ class SubFrame(_database_object.DatabaseObject):
         Lowercase letters, uppercase letters, numbers,
         and the underscore (_) are valid characters for the short name.
         The space ( ), period (.), and other special characters are not supported within the name.
-        The short name must begin with a letter (uppercase or lowercase) or underscore, and not a number.
+        The short name must begin with a letter (uppercase or lowercase) or underscore, and not
+        a number.
         The short name is limited to 128 characters.
 
         A subframe name must be unique for all subframes in a frame.
@@ -208,6 +214,7 @@ class SubFrame(_database_object.DatabaseObject):
         You cannot change it afterwards.
         """
         from nixnet.database import _pdu  # NOQA: F811
+
         handle = _props.get_subframe_pdu_ref(self._handle)
         return _pdu.Pdu(_handle=handle)
 
@@ -216,7 +223,8 @@ class SubFrame(_database_object.DatabaseObject):
         # type: () -> typing.Text
         """str: Returns a subframe name unique to the cluster that contains the subframe.
 
-        If the single name is not unique within the cluster, the name is <frame-name>.<subframe-name>.
+        If the single name is not unique within the cluster, the name is
+        <frame-name>.<subframe-name>.
 
         You can pass the name to the `find` function to retrieve the reference to the object,
         while the single name is not guaranteed success in `find`
