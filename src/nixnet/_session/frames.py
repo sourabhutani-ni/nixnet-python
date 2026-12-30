@@ -1,12 +1,8 @@
 ﻿import itertools
 import typing  # NOQA: F401
 
-from nixnet import _frames
-from nixnet import _funcs
-from nixnet import _props
+from nixnet import _frames, _funcs, _props, constants, types
 from nixnet._session import collection
-from nixnet import constants
-from nixnet import types
 
 
 class Frames(collection.Collection):
@@ -18,7 +14,7 @@ class Frames(collection.Collection):
     @property
     def payld_len_max(self):
         # type: () -> int
-        """int: Returns the maximum payload length of all frames in this session, expressed as bytes (0-254).
+        """int: Maximum frame payload length for this session, in bytes (0-254).
 
         For CAN Stream (Input and Output), this property depends on the XNET
         Cluster CAN I/O Mode property. If the I/O mode is
@@ -40,10 +36,7 @@ class Frames(collection.Collection):
 class InFrames(Frames):
     """Frames in a session."""
 
-    def read_bytes(
-            self,
-            num_bytes,
-            timeout=constants.TIMEOUT_NONE):
+    def read_bytes(self, num_bytes, timeout=constants.TIMEOUT_NONE):
         # type: (int, float) -> bytes
         """Read data as a list of raw bytes (frame data).
 
@@ -86,10 +79,11 @@ class InFrames(Frames):
         return buffer[0:number_of_bytes_returned]
 
     def read(
-            self,
-            num_frames,
-            timeout=constants.TIMEOUT_NONE,
-            frame_type=types.XnetFrame):
+        self,
+        num_frames,
+        timeout=constants.TIMEOUT_NONE,
+        frame_type=types.XnetFrame,
+    ):
         # type: (int, float, typing.Type[types.FrameFactory]) -> typing.Iterable[types.Frame]
         """Read frames.
 
@@ -127,9 +121,7 @@ class InFrames(Frames):
 class SinglePointInFrames(Frames):
     """Frames in a session."""
 
-    def read_bytes(
-            self,
-            num_bytes):
+    def read_bytes(self, num_bytes):
         # type: (int) -> bytes
         """Read data as a list of raw bytes (frame data).
 
@@ -140,14 +132,11 @@ class SinglePointInFrames(Frames):
             bytes: Raw bytes representing the data.
         """
         buffer, number_of_bytes_returned = _funcs.nx_read_frame(
-            self._handle,
-            num_bytes,
-            constants.TIMEOUT_NONE)
+            self._handle, num_bytes, constants.TIMEOUT_NONE
+        )
         return buffer[0:number_of_bytes_returned]
 
-    def read(
-            self,
-            frame_type=types.XnetFrame):
+    def read(self, frame_type=types.XnetFrame):
         # type: (typing.Type[types.FrameFactory]) -> typing.Iterable[types.Frame]
         """Read frames.
 
@@ -171,10 +160,7 @@ class SinglePointInFrames(Frames):
 class OutFrames(Frames):
     """Frames in a session."""
 
-    def write_bytes(
-            self,
-            frame_bytes,
-            timeout=10):
+    def write_bytes(self, frame_bytes, timeout=10):
         # type: (bytes, float) -> None
         """Write a list of raw bytes (frame data).
 
@@ -200,10 +186,7 @@ class OutFrames(Frames):
         """
         _funcs.nx_write_frame(self._handle, bytes(frame_bytes), timeout)
 
-    def write(
-            self,
-            frames,
-            timeout=10):
+    def write(self, frames, timeout=10):
         # type: (typing.Iterable[types.Frame], float) -> None
         """Write frame data.
 
@@ -227,8 +210,8 @@ class OutFrames(Frames):
                 call this function again at a later time with the same data.
         """
         units = itertools.chain.from_iterable(
-            _frames.serialize_frame(frame.to_raw())
-            for frame in frames)
+            _frames.serialize_frame(frame.to_raw()) for frame in frames
+        )
         bytes = b"".join(units)
         self.write_bytes(bytes, timeout)
 
@@ -236,9 +219,7 @@ class OutFrames(Frames):
 class SinglePointOutFrames(Frames):
     """Frames in a session."""
 
-    def write_bytes(
-            self,
-            frame_bytes):
+    def write_bytes(self, frame_bytes):
         # type: (bytes) -> None
         """Write a list of raw bytes (frame data).
 
@@ -249,9 +230,7 @@ class SinglePointOutFrames(Frames):
         """
         _funcs.nx_write_frame(self._handle, bytes(frame_bytes), constants.TIMEOUT_NONE)
 
-    def write(
-            self,
-            frames):
+    def write(self, frames):
         # type: (typing.Iterable[types.Frame]) -> None
         """Write frame data.
 
@@ -260,8 +239,8 @@ class SinglePointOutFrames(Frames):
                 written to the session.
         """
         units = itertools.chain.from_iterable(
-            _frames.serialize_frame(frame.to_raw())
-            for frame in frames)
+            _frames.serialize_frame(frame.to_raw()) for frame in frames
+        )
         bytes = b"".join(units)
         self.write_bytes(bytes)
 
@@ -321,7 +300,7 @@ class Frame(collection.Item):
 
     def set_skip_n_cyclic_frames(self, n):
         # type: (int) -> None
-        """Set Skip N Cyclic Frames
+        """Set Skip N Cyclic Frames.
 
         When the frame's transmission time arrives and the skip count is
         nonzero, a frame value is dequeued (if this is not a single-point

@@ -1,6 +1,6 @@
 ﻿import abc
-from collections.abc import Sequence
 import typing  # NOQA: F401
+from collections.abc import Sequence
 
 import six
 
@@ -13,25 +13,31 @@ class Collection(Sequence):
 
     def __init__(self, handle):
         # type: (int) -> None
+        """Initialize the session collection with its handle."""
         self._handle = handle
         self.__list_cache = None  # type: typing.Optional[typing.List[typing.Text]]
 
     def __repr__(self):
-        return '{}(handle={})'.format(type(self).__name__, self._handle)
+        """Return a representation containing the collection type and handle."""
+        return "{}(handle={})".format(type(self).__name__, self._handle)
 
     def __len__(self):
         # type: () -> int
+        """Return the number of items in the collection."""
         return _props.get_session_num_in_list(self._handle)
 
     def __iter__(self):
+        """Iterate over the items in the collection."""
         item_count = len(self)
         item_names = self._list_cache
-        assert item_count == len(item_names), \
-            "Frame count ({}) is out of sync with items ({})".format(item_count, item_names)
+        assert item_count == len(
+            item_names
+        ), "Frame count ({}) is out of sync with items ({})".format(item_count, item_names)
         for index, name in enumerate(item_names):
             yield self._create_item(self._handle, index, name)
 
     def __contains__(self, index):
+        """Return whether the collection contains the supplied index or name."""
         if isinstance(index, six.integer_types):
             return 0 <= index and index < len(self._list_cache)
         elif isinstance(index, six.string_types):
@@ -41,6 +47,7 @@ class Collection(Sequence):
             raise TypeError(index)
 
     def __getitem__(self, index):
+        """Return the item selected by index or name."""
         if isinstance(index, six.integer_types):
             name = self._list_cache[index]
         elif isinstance(index, six.string_types):
@@ -81,6 +88,7 @@ class Collection(Sequence):
         return self._create_item(self._handle, index, name)
 
     def __eq__(self, other):
+        """Compare collections by handle and item names."""
         if isinstance(other, self.__class__):
             other_collection = typing.cast(Collection, other)
             return (
@@ -91,6 +99,7 @@ class Collection(Sequence):
             return NotImplemented
 
     def __ne__(self, other):
+        """Return whether this collection differs from another collection."""
         result = self.__eq__(other)
         if result is NotImplemented:
             return result
@@ -115,24 +124,25 @@ class Item(object):
 
     def __init__(self, handle, index, name):
         # type: (int, int, typing.Text) -> None
+        """Initialize a session item with its handle, index, and name."""
         self._handle = handle
         self._index = index
         self._name = name
 
     def __repr__(self):
-        return '{}(handle={})'.format(type(self).__name__, self._handle)
+        """Return a representation containing the item type and handle."""
+        return "{}(handle={})".format(type(self).__name__, self._handle)
 
     def __eq__(self, other):
+        """Compare items by handle and index."""
         if isinstance(other, self.__class__):
             other_item = typing.cast(Item, other)
-            return (
-                self._handle == other_item._handle
-                and self._index == other_item._index
-            )
+            return self._handle == other_item._handle and self._index == other_item._index
         else:
             return NotImplemented
 
     def __ne__(self, other):
+        """Return whether this item differs from another item."""
         result = self.__eq__(other)
         if result is NotImplemented:
             return result
@@ -141,8 +151,10 @@ class Item(object):
 
     def __int__(self):
         # type: () -> int
+        """Return the item's index as an integer."""
         return self._index
 
     def __str__(self):
         # type: () -> typing.Text
+        """Return the item's name."""
         return self._name
