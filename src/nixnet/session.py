@@ -1,13 +1,9 @@
+"""Session classes for communicating with NI-XNET interfaces."""
+
 import typing  # NOQA: F401
 
-from nixnet import _funcs
-from nixnet import _utils
-from nixnet import constants
-
-from nixnet._session import base
-from nixnet._session import frames as session_frames
-from nixnet._session import signals as session_signals
-
+from nixnet import _funcs, _utils, constants
+from nixnet._session import base, frames as session_frames, signals as session_signals
 
 __all__ = [
     "FrameInStreamSession",
@@ -17,7 +13,8 @@ __all__ = [
     "FrameInSinglePointSession",
     "FrameOutSinglePointSession",
     "SignalInSinglePointSession",
-    "SignalOutSinglePointSession"]
+    "SignalOutSinglePointSession",
+]
 
 
 class FrameInStreamSession(base.SessionBase):
@@ -53,10 +50,10 @@ class FrameInStreamSession(base.SessionBase):
     """
 
     def __init__(
-            self,
-            interface_name,  # type: typing.Text
-            database_name=':memory:',  # type: typing.Text
-            cluster_name='',  # type: typing.Text
+        self,
+        interface_name,  # type: typing.Text
+        database_name=":memory:",  # type: typing.Text
+        cluster_name="",  # type: typing.Text
     ):
         # type: (...) -> None
         """Create a Frame Input Stream session.
@@ -81,13 +78,14 @@ class FrameInStreamSession(base.SessionBase):
             cluster_name,
             flattened_list,
             interface_name,
-            constants.CreateSessionMode.FRAME_IN_STREAM)
+            constants.CreateSessionMode.FRAME_IN_STREAM,
+        )
         self._frames = session_frames.InFrames(self._handle)  # type: ignore
 
     @property
     def frames(self):
         # type: () -> session_frames.InFrames
-        """:any:`nixnet._session.frames.InFrames`: Operate on session's frames"""
+        """:any:`nixnet._session.frames.InFrames`: Operate on session's frames."""
         return self._frames
 
 
@@ -131,10 +129,10 @@ class FrameOutStreamSession(base.SessionBase):
     """
 
     def __init__(
-            self,
-            interface_name,  # type: typing.Text
-            database_name=':memory:',  # type: typing.Text
-            cluster_name='',  # type: typing.Text
+        self,
+        interface_name,  # type: typing.Text
+        database_name=":memory:",  # type: typing.Text
+        cluster_name="",  # type: typing.Text
     ):
         # type: (...) -> None
         """Create a Frame Input Stream session.
@@ -159,13 +157,14 @@ class FrameOutStreamSession(base.SessionBase):
             cluster_name,
             flattened_list,
             interface_name,
-            constants.CreateSessionMode.FRAME_OUT_STREAM)
+            constants.CreateSessionMode.FRAME_OUT_STREAM,
+        )
         self._frames = session_frames.OutFrames(self._handle)  # type: ignore
 
     @property
     def frames(self):
         # type: () -> session_frames.OutFrames
-        """:any:`nixnet._session.frames.InFrames`: Operate on session's frames"""
+        """:any:`nixnet._session.frames.InFrames`: Operate on session's frames."""
         return self._frames
 
 
@@ -186,11 +185,11 @@ class FrameInQueuedSession(base.SessionBase):
     """
 
     def __init__(
-            self,
-            interface_name,  # type: typing.Text
-            database_name,  # type: typing.Text
-            cluster_name,  # type: typing.Text
-            frame,  # type: typing.Text
+        self,
+        interface_name,  # type: typing.Text
+        database_name,  # type: typing.Text
+        cluster_name,  # type: typing.Text
+        frame,  # type: typing.Text
     ):
         # type: (...) -> None
         """Create a Frame Input Queued session.
@@ -224,13 +223,14 @@ class FrameInQueuedSession(base.SessionBase):
             cluster_name,
             flattened_list,
             interface_name,
-            constants.CreateSessionMode.FRAME_IN_QUEUED)
+            constants.CreateSessionMode.FRAME_IN_QUEUED,
+        )
         self._frames = session_frames.InFrames(self._handle)  # type: ignore
 
     @property
     def frames(self):
         # type: () -> session_frames.InFrames
-        """:any:`nixnet._session.frames.InFrames`: Operate on session's frames"""
+        """:any:`nixnet._session.frames.InFrames`: Operate on session's frames."""
         return self._frames
 
 
@@ -264,11 +264,11 @@ class FrameOutQueuedSession(base.SessionBase):
     """
 
     def __init__(
-            self,
-            interface_name,  # type: typing.Text
-            database_name,  # type: typing.Text
-            cluster_name,  # type: typing.Text
-            frame,  # type: typing.Text
+        self,
+        interface_name,  # type: typing.Text
+        database_name,  # type: typing.Text
+        cluster_name,  # type: typing.Text
+        frame,  # type: typing.Text
     ):
         # type: (...) -> None
         """Create a Frame Output Queued session.
@@ -302,13 +302,14 @@ class FrameOutQueuedSession(base.SessionBase):
             cluster_name,
             flattened_list,
             interface_name,
-            constants.CreateSessionMode.FRAME_OUT_QUEUED)
+            constants.CreateSessionMode.FRAME_OUT_QUEUED,
+        )
         self._frames = session_frames.OutFrames(self._handle)  # type: ignore
 
     @property
     def frames(self):
         # type: () -> session_frames.OutFrames
-        """:any:`nixnet._session.frames.OutFrames`: Operate on session's frames"""
+        """:any:`nixnet._session.frames.OutFrames`: Operate on session's frames."""
         return self._frames
 
 
@@ -329,11 +330,11 @@ class FrameInSinglePointSession(base.SessionBase):
     """
 
     def __init__(
-            self,
-            interface_name,  # type: typing.Text
-            database_name,  # type: typing.Text
-            cluster_name,  # type: typing.Text
-            frames,  # type: typing.Union[typing.Text, typing.List[typing.Text]]
+        self,
+        interface_name,  # type: typing.Text
+        database_name,  # type: typing.Text
+        cluster_name,  # type: typing.Text
+        frames,  # type: typing.Union[typing.Text, typing.List[typing.Text]]
     ):
         # type: (...) -> None
         """Create a Frame Input Single-Point session.
@@ -370,13 +371,14 @@ class FrameInSinglePointSession(base.SessionBase):
             cluster_name,
             flattened_list,
             interface_name,
-            constants.CreateSessionMode.FRAME_IN_SINGLE_POINT)
+            constants.CreateSessionMode.FRAME_IN_SINGLE_POINT,
+        )
         self._frames = session_frames.SinglePointInFrames(self._handle)  # type: ignore
 
     @property
     def frames(self):
         # type: () -> session_frames.SinglePointInFrames
-        """:any:`nixnet._session.frames.InFrames`: Operate on session's frames"""
+        """:any:`nixnet._session.frames.InFrames`: Operate on session's frames."""
         return self._frames
 
 
@@ -406,12 +408,13 @@ class FrameOutSinglePointSession(base.SessionBase):
     .. note:: Typical use case: Control or simulation applications that require lower level access
        to frames (not signals).
     """
+
     def __init__(
-            self,
-            interface_name,  # type: typing.Text
-            database_name,  # type: typing.Text
-            cluster_name,  # type: typing.Text
-            frames,  # type: typing.Union[typing.Text, typing.List[typing.Text]]
+        self,
+        interface_name,  # type: typing.Text
+        database_name,  # type: typing.Text
+        cluster_name,  # type: typing.Text
+        frames,  # type: typing.Union[typing.Text, typing.List[typing.Text]]
     ):
         # type: (...) -> None
         """Create a Frame Output Single-Point session.
@@ -448,13 +451,14 @@ class FrameOutSinglePointSession(base.SessionBase):
             cluster_name,
             flattened_list,
             interface_name,
-            constants.CreateSessionMode.FRAME_OUT_SINGLE_POINT)
+            constants.CreateSessionMode.FRAME_OUT_SINGLE_POINT,
+        )
         self._frames = session_frames.SinglePointOutFrames(self._handle)  # type: ignore
 
     @property
     def frames(self):
         # type: () -> session_frames.SinglePointOutFrames
-        """:any:`nixnet._session.frames.InFrames`: Operate on session's frames"""
+        """:any:`nixnet._session.frames.InFrames`: Operate on session's frames."""
         return self._frames
 
 
@@ -487,11 +491,11 @@ class SignalInSinglePointSession(base.SessionBase):
     """
 
     def __init__(
-            self,
-            interface_name,  # type: typing.Text
-            database_name,  # type: typing.Text
-            cluster_name,  # type: typing.Text
-            signals,  # type: typing.Union[typing.Text, typing.List[typing.Text]]
+        self,
+        interface_name,  # type: typing.Text
+        database_name,  # type: typing.Text
+        cluster_name,  # type: typing.Text
+        signals,  # type: typing.Union[typing.Text, typing.List[typing.Text]]
     ):
         # type: (...) -> None
         """Create a Signal Input Single-Point session.
@@ -533,13 +537,14 @@ class SignalInSinglePointSession(base.SessionBase):
             cluster_name,
             flattened_list,
             interface_name,
-            constants.CreateSessionMode.SIGNAL_IN_SINGLE_POINT)
+            constants.CreateSessionMode.SIGNAL_IN_SINGLE_POINT,
+        )
         self._signals = session_signals.SinglePointInSignals(self._handle)  # type: ignore
 
     @property
     def signals(self):
         # type: () -> session_signals.SinglePointInSignals
-        """:any:`nixnet._session.signals.SinglePointInSignals`: Operate on session's signals"""
+        """:any:`nixnet._session.signals.SinglePointInSignals`: Operate on session's signals."""
         return self._signals
 
 
@@ -566,11 +571,11 @@ class SignalOutSinglePointSession(base.SessionBase):
     """
 
     def __init__(
-            self,
-            interface_name,  # type: typing.Text
-            database_name,  # type: typing.Text
-            cluster_name,  # type: typing.Text
-            signals,  # type: typing.Union[typing.Text, typing.List[typing.Text]]
+        self,
+        interface_name,  # type: typing.Text
+        database_name,  # type: typing.Text
+        cluster_name,  # type: typing.Text
+        signals,  # type: typing.Union[typing.Text, typing.List[typing.Text]]
     ):
         # type: (...) -> None
         """Create a Signal Output Single-Point session.
@@ -612,57 +617,51 @@ class SignalOutSinglePointSession(base.SessionBase):
             cluster_name,
             flattened_list,
             interface_name,
-            constants.CreateSessionMode.SIGNAL_OUT_SINGLE_POINT)
+            constants.CreateSessionMode.SIGNAL_OUT_SINGLE_POINT,
+        )
         self._signals = session_signals.SinglePointOutSignals(self._handle)  # type: ignore
 
     @property
     def signals(self):
         # type: () -> session_signals.SinglePointOutSignals
-        """:any:`nixnet._session.signals.SinglePointInSignals`: Operate on session's signals"""
+        """:any:`nixnet._session.signals.SinglePointInSignals`: Operate on session's signals."""
         return self._signals
 
 
-def create_session_by_ref(
-        database_refs,
-        interface_name,
-        mode):
+def create_session_by_ref(database_refs, interface_name, mode):
     return _funcs.nx_create_session_by_ref(database_refs, interface_name, mode)
 
 
 def read_signal_waveform(
-        session_ref,
-        timeout,
-        start_time,
-        delta_time,
-        value_buffer,
-        size_of_value_buffer,
-        number_of_values_returned):
+    session_ref,
+    timeout,
+    start_time,
+    delta_time,
+    value_buffer,
+    size_of_value_buffer,
+    number_of_values_returned,
+):
     raise NotImplementedError("Placeholder")
 
 
 def read_signal_xy(
-        session_ref,
-        time_limit,
-        value_buffer,
-        size_of_value_buffer,
-        timestamp_buffer,
-        size_of_timestamp_buffer,
-        num_pairs_buffer,
-        size_of_num_pairs_buffer):
+    session_ref,
+    time_limit,
+    value_buffer,
+    size_of_value_buffer,
+    timestamp_buffer,
+    size_of_timestamp_buffer,
+    num_pairs_buffer,
+    size_of_num_pairs_buffer,
+):
     raise NotImplementedError("Placeholder")
 
 
-def write_signal_waveform(
-        session_ref,
-        timeout,
-        value_buffer):
+def write_signal_waveform(session_ref, timeout, value_buffer):
     _funcs.nx_write_signal_waveform(session_ref, timeout, value_buffer)
 
 
-def write_signal_xy(
-        session_ref,
-        timeout,
-        value_buffer,
-        timestamp_buffer,
-        num_pairs_buffer):
-    _funcs.nx_write_signal_xy(session_ref, timeout, value_buffer, timestamp_buffer, num_pairs_buffer)
+def write_signal_xy(session_ref, timeout, value_buffer, timestamp_buffer, num_pairs_buffer):
+    _funcs.nx_write_signal_xy(
+        session_ref, timeout, value_buffer, timestamp_buffer, num_pairs_buffer
+    )

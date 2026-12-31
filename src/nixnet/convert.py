@@ -1,21 +1,14 @@
+"""Convert between NI-XNET signal values and frame data."""
+
 import itertools
 import typing  # NOQA: F401
 import warnings
+from typing import Type  # NOQA: F401
 
-from nixnet import _frames
-from nixnet import _funcs
-from nixnet import _props
-from nixnet import _utils
-from nixnet import constants
-from nixnet import errors
-from nixnet import types
+from nixnet import _frames, _funcs, _props, _utils, constants, errors, types
+from nixnet._session import j1939 as session_j1939, signals as session_signals
 
-from nixnet._session import j1939 as session_j1939
-from nixnet._session import signals as session_signals
-
-
-__all__ = [
-    "SignalConversionSinglePointSession"]
+__all__ = ["SignalConversionSinglePointSession"]
 
 
 class SignalConversionSinglePointSession(object):
@@ -29,10 +22,10 @@ class SignalConversionSinglePointSession(object):
     """
 
     def __init__(
-            self,
-            database_name,  # type: typing.Text
-            cluster_name,  # type: typing.Text
-            signals,  # type: typing.Union[typing.Text, typing.List[typing.Text]]
+        self,
+        database_name,  # type: typing.Text
+        cluster_name,  # type: typing.Text
+        signals,  # type: typing.Union[typing.Text, typing.List[typing.Text]]
     ):
         # type: (...) -> None
         """Create an XNET session at run time using named references to database objects.
@@ -70,30 +63,37 @@ class SignalConversionSinglePointSession(object):
             cluster_name,
             flattened_list,
             "",
-            constants.CreateSessionMode.SIGNAL_CONVERSION_SINGLE_POINT)
+            constants.CreateSessionMode.SIGNAL_CONVERSION_SINGLE_POINT,
+        )
         self._j1939 = session_j1939.J1939(self._handle)
         self._signals = session_signals.Signals(self._handle)
 
     def __del__(self):
+        """Warn if the session is destroyed before it is closed."""
         if self._handle is not None:
             warnings.warn(
-                'Session was not explicitly closed before it was destructed. '
-                'Resources on the device may still be reserved.',
-                errors.XnetResourceWarning)
+                "Session was not explicitly closed before it was destructed. "
+                "Resources on the device may still be reserved.",
+                errors.XnetResourceWarning,
+            )
 
     def __enter__(self):
+        """Return this session for use as a context manager."""
         return self
 
     def __exit__(self, exception_type, exception_value, traceback):
+        """Close the session when leaving a context manager."""
         self.close()
 
     def __eq__(self, other):
+        """Compare sessions by their underlying handles."""
         if isinstance(other, self.__class__):
             return self._handle == typing.cast(SignalConversionSinglePointSession, other)._handle
         else:
             return NotImplemented
 
     def __ne__(self, other):
+        """Return whether this session differs from another object."""
         result = self.__eq__(other)
         if result is NotImplemented:
             return result
@@ -101,19 +101,22 @@ class SignalConversionSinglePointSession(object):
             return not result
 
     def __hash__(self):
+        """Return the hash of the underlying session handle."""
         return hash(self._handle)
 
     def __repr__(self):
         # type: () -> typing.Text
-        return '{}(handle={})'.format(type(self).__name__, self._handle)
+        """Return a representation that includes the session handle."""
+        return "{}(handle={})".format(type(self).__name__, self._handle)
 
     def close(self):
         # type: () -> None
         """Close (clear) the XNET session."""
         if self._handle is None:
             warnings.warn(
-                'Attempting to close NI-XNET session but session was already '
-                'closed', errors.XnetResourceWarning)
+                "Attempting to close NI-XNET session but session was already closed",
+                errors.XnetResourceWarning,
+            )
             return
 
         _funcs.nx_clear(self._handle)
@@ -123,24 +126,25 @@ class SignalConversionSinglePointSession(object):
     @property
     def signals(self):
         # type: () -> session_signals.Signals
-        """:any:`nixnet._session.signals.Signals`: Operate on session's signals"""
+        """:any:`nixnet._session.signals.Signals`: Operate on session's signals."""
         return self._signals
 
     @property
     def j1939(self):
         # type: () -> session_j1939.J1939
-        """:any:`nixnet._session.j1939.J1939`: Returns the J1939 configuration object for the session."""
+        """:any:`nixnet._session.j1939.J1939`: Return the session's J1939 configuration."""
         return self._j1939
 
     @property
     def application_protocol(self):
         # type: () -> constants.AppProtocol
-        """:any:`nixnet._enums.AppProtocol`: This property returns the application protocol that the session uses.
+        """:any:`nixnet._enums.AppProtocol`: Return the protocol used by the session.
 
         The database used with the session determines the application protocol.
         """
         return constants.AppProtocol(
-            _props.get_session_application_protocol(self._handle))  # type: ignore
+            _props.get_session_application_protocol(self._handle)  # type: ignore
+        )
 
     @property
     def cluster_name(self):
@@ -157,25 +161,26 @@ class SignalConversionSinglePointSession(object):
     @property
     def mode(self):
         # type: () -> constants.CreateSessionMode
-        """:any:`nixnet._enums.CreateSessionMode`: This property returns the mode associated with the session.
+        """:any:`nixnet._enums.CreateSessionMode`: Return the session mode.
 
         For more information, refer to :any:`nixnet._enums.CreateSessionMode`.
         """
-        return constants.CreateSessionMode(
-            _props.get_session_mode(self._handle))  # type: ignore
+        return constants.CreateSessionMode(_props.get_session_mode(self._handle))  # type: ignore
 
     @property
     def protocol(self):
         # type: () -> constants.Protocol
-        """:any:`nixnet._enums.Protocol`: This property returns the protocol that the interface in the session uses."""
-        return constants.Protocol(
-            _props.get_session_protocol(self._handle))  # type: ignore
+        """:any:`nixnet._enums.Protocol`: Return the protocol used by the session."""
+        return constants.Protocol(_props.get_session_protocol(self._handle))  # type: ignore
 
     def _convert_bytes_to_signals(self, bytes):
         # type: (bytes) -> typing.Iterable[typing.Tuple[int, float]]
         num_signals = len(self.signals)
         timestamps, values = _funcs.nx_convert_frames_to_signals_single_point(
-            self._handle, bytes, num_signals)  # type: ignore
+            self._handle,  # type: ignore
+            bytes,
+            num_signals,
+        )
         for timestamp, value in zip(timestamps, values):
             yield timestamp.value, value.value
 
@@ -199,21 +204,23 @@ class SignalConversionSinglePointSession(object):
         .. note:: Frames unknown to the session are silently ignored.
         """
         units = itertools.chain.from_iterable(
-            _frames.serialize_frame(frame.to_raw())
-            for frame in frames)
+            _frames.serialize_frame(frame.to_raw()) for frame in frames
+        )
         bytes = b"".join(units)
         return self._convert_bytes_to_signals(bytes)
 
     def _convert_signals_to_bytes(self, signals, num_bytes):
         # type: (typing.Iterable[float], int) -> bytes
-        buffer, number_of_bytes_returned = _funcs.nx_convert_signals_to_frames_single_point(
-            self._handle,  # type: ignore
-            list(signals),
-            num_bytes)
+        (
+            buffer,
+            number_of_bytes_returned,
+        ) = _funcs.nx_convert_signals_to_frames_single_point(
+            self._handle, list(signals), num_bytes  # type: ignore
+        )
         return buffer[0:number_of_bytes_returned]
 
     def convert_signals_to_frames(self, signals, frame_type=types.XnetFrame):
-        # type: (typing.Iterable[float], typing.Type[types.FrameFactory]) -> typing.Iterable[types.Frame]
+        # type: (typing.Iterable[float], Type[types.FrameFactory]) -> typing.Iterable[types.Frame]
         """Convert signals to frames.
 
         The signal values written to the ``signals`` array are written to a raw
