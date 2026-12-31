@@ -1,4 +1,6 @@
-﻿import typing  # NOQA: F401
+﻿"""Public package namespace for NI-XNET APIs."""
+
+import typing  # NOQA: F401
 
 from nixnet.errors import XnetError  # NOQA: F401
 from nixnet.errors import XnetResourceWarning  # NOQA: F401

@@ -1,3 +1,5 @@
+"""Public enums and timeout constants for NI-XNET."""
+
 from nixnet import _cconsts
 from nixnet._enums import *  # NOQA
 

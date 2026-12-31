@@ -1,18 +1,22 @@
-﻿import typing  # NOQA: F401
+﻿"""Error and warning classes raised by NI-XNET operations."""
+
+import typing  # NOQA: F401
 import warnings
 
 from nixnet import _enums
 
-__all__ = ['XnetError', 'XnetWarning', 'XnetResourceWarning']
+__all__ = ["XnetError", "XnetWarning", "XnetResourceWarning"]
 
 
 class Error(Exception):
     """Base error class for module."""
+
     pass
 
 
 class XnetError(Error):
     """Error raised by any NI-XNET method."""
+
     def __init__(
         self,
         message,  # type: typing.Text
@@ -49,6 +53,7 @@ class XnetError(Error):
 
 class XnetWarning(Warning):
     """Warning raised by any NI-XNET method."""
+
     def __init__(
         self,
         message,  # type: typing.Text
@@ -62,12 +67,15 @@ class XnetWarning(Warning):
             warning_code(int): NI-XNET warning code.
         """
         super(XnetWarning, self).__init__(
-            'Warning {0} occurred.\n\n{1}'.format(warning_code, message))
+            "Warning {0} occurred.\n\n{1}".format(warning_code, message)
+        )
 
         self._warning_code = warning_code
 
         try:
-            self._warning_type = _enums.Warn(self._warning_code)  # type: typing.Optional[_enums.Warn]
+            self._warning_type = _enums.Warn(
+                self._warning_code
+            )  # type: typing.Optional[_enums.Warn]
         except ValueError:
             self._warning_type = None
 

@@ -1,39 +1,40 @@
+"""Public value types for NI-XNET frames and communication state."""
+
 import abc
 import collections
 import typing  # NOQA: F401
 
 import six
 
-from nixnet import _cconsts
-from nixnet import _errors
-from nixnet import constants
+from nixnet import _cconsts, _errors, constants
 
 __all__ = [
-    'DriverVersion',
-    'CanComm',
-    'LinComm',
-    'CanIdentifier',
-    'FrameFactory',
-    'Frame',
-    'RawFrame',
-    'CanFrame',
-    'CanBusErrorFrame',
-    'LinFrame',
-    'LinBusErrorFrame',
-    'DelayFrame',
-    'LogTriggerFrame',
-    'StartTriggerFrame',
-    'XnetFrame',
-    'PduProperties']
+    "DriverVersion",
+    "CanComm",
+    "LinComm",
+    "CanIdentifier",
+    "FrameFactory",
+    "Frame",
+    "RawFrame",
+    "CanFrame",
+    "CanBusErrorFrame",
+    "LinFrame",
+    "LinBusErrorFrame",
+    "DelayFrame",
+    "LogTriggerFrame",
+    "StartTriggerFrame",
+    "XnetFrame",
+    "PduProperties",
+]
 
 
 DriverVersion_ = collections.namedtuple(
-    'DriverVersion_',
-    ['major', 'minor', 'update', 'phase', 'build'])
+    "DriverVersion_", ["major", "minor", "update", "phase", "build"]
+)
 
 
 class DriverVersion(DriverVersion_):
-    """Driver Version
+    """Driver Version.
 
     The arguments align with the following fields: ``[major].[minor].[update][phase][build]``.
 
@@ -47,8 +48,9 @@ class DriverVersion(DriverVersion_):
 
 
 CanComm_ = collections.namedtuple(
-    'CanComm_',
-    ['state', 'tcvr_err', 'sleep', 'last_err', 'tx_err_count', 'rx_err_count'])
+    "CanComm_",
+    ["state", "tcvr_err", "sleep", "last_err", "tx_err_count", "rx_err_count"],
+)
 
 
 class CanComm(CanComm_):
@@ -92,8 +94,18 @@ class CanComm(CanComm_):
 
 
 LinComm_ = collections.namedtuple(
-    'LinComm_',
-    ['sleep', 'state', 'last_err', 'err_received', 'err_expected', 'err_id', 'tcvr_rdy', 'sched_index'])
+    "LinComm_",
+    [
+        "sleep",
+        "state",
+        "last_err",
+        "err_received",
+        "err_expected",
+        "err_id",
+        "tcvr_rdy",
+        "sched_index",
+    ],
+)
 
 
 class LinComm(LinComm_):
@@ -144,20 +156,21 @@ class LinComm(LinComm_):
             This index applies only when the LIN interface is running as a
             master. If the LIN interface is running as a slave only, this
             element should be ignored.
-        """
+    """
 
     pass
 
 
 PduProperties_ = collections.namedtuple(  # type: ignore
-    'PDU_PROPERTIES_',
-    ['pdu', 'start_bit', 'update_bit'])
+    "PDU_PROPERTIES_", ["pdu", "start_bit", "update_bit"]
+)
 
 
 class PduProperties(PduProperties_):
     """Properties that map a PDU onto a frame.
 
-    Mapping PDUs to a frame requires setting three frame properties that are combined into this tuple.
+    Mapping PDUs to a frame requires setting three frame properties, which
+    are combined into this tuple.
 
     Attributes:
         pdu (:any:`Pdu`): Defines the sequence of values for the other two properties.
@@ -180,13 +193,14 @@ class CanIdentifier(object):
 
     def __init__(self, identifier, extended=False):
         # type: (int, bool) -> None
+        """Initialize the identifier and whether it uses the extended CAN format."""
         self.identifier = identifier
         self.extended = extended
 
     @classmethod
     def from_raw(cls, raw):
         # type: (int) -> CanIdentifier
-        """Parse a raw frame identifier into a CanIdentifier
+        """Parse a raw frame identifier into a CanIdentifier.
 
         Args:
             raw(int): A raw frame identifier
@@ -207,7 +221,7 @@ class CanIdentifier(object):
         return cls(identifier, extended)
 
     def __int__(self):
-        """Convert CanIdentifier into a raw frame identifier
+        """Convert CanIdentifier into a raw frame identifier.
 
         >>> hex(int(CanIdentifier(1)))
         '0x1'
@@ -225,15 +239,20 @@ class CanIdentifier(object):
         return identifier
 
     def __eq__(self, other):
+        """Compare the identifier and format with another identifier."""
         if isinstance(other, CanIdentifier):
             other_id = typing.cast(CanIdentifier, other)
-            return all((
-                self.identifier == other_id.identifier,
-                self.extended == other_id.extended))
+            return all(
+                (
+                    self.identifier == other_id.identifier,
+                    self.extended == other_id.extended,
+                )
+            )
         else:
             return NotImplemented
 
     def __ne__(self, other):
+        """Return whether this identifier differs from another object."""
         result = self.__eq__(other)
         if result is NotImplemented:
             return result
@@ -241,7 +260,7 @@ class CanIdentifier(object):
             return not result
 
     def __repr__(self):
-        """CanIdentifier debug representation.
+        """Return a debug representation of the CAN identifier.
 
         >>> CanIdentifier(1)
         CanIdentifier(0x1)
@@ -250,13 +269,10 @@ class CanIdentifier(object):
         """
         if self.extended:
             return "{}(0x{:x}, extended={})".format(
-                type(self).__name__,
-                self.identifier,
-                self.extended)
+                type(self).__name__, self.identifier, self.extended
+            )
         else:
-            return "{}(0x{:x})".format(
-                type(self).__name__,
-                self.identifier)
+            return "{}(0x{:x})".format(type(self).__name__, self.identifier)
 
 
 @six.add_metaclass(abc.ABCMeta)
@@ -294,9 +310,11 @@ class Frame(FrameFactory):
 
     @abc.abstractmethod
     def __eq__(self, other):
+        """Compare this frame with another frame."""
         pass
 
     def __ne__(self, other):
+        """Return whether this frame differs from another object."""
         result = self.__eq__(other)
         if result is NotImplemented:
             return result
@@ -305,6 +323,7 @@ class Frame(FrameFactory):
 
     @abc.abstractmethod
     def __repr__(self):
+        """Return a debug representation of the frame."""
         pass
 
 
@@ -320,16 +339,11 @@ class RawFrame(Frame):
         payload(bytes): Payload.
     """
 
-    __slots__ = [
-        "timestamp",
-        "identifier",
-        "_type",
-        "flags",
-        "info",
-        "payload"]
+    __slots__ = ["timestamp", "identifier", "_type", "flags", "info", "payload"]
 
     def __init__(self, timestamp, identifier, type, flags=0, info=0, payload=b""):
         # type: (int, int, constants.FrameType, int, int, bytes) -> None
+        """Initialize a raw frame with its header fields and payload."""
         self.timestamp = timestamp
         self.identifier = identifier
         self._type = type
@@ -348,45 +362,51 @@ class RawFrame(Frame):
 
     @property
     def type(self):
+        """Return the frame type."""
         return self._type
 
     def __eq__(self, other):
+        """Compare all raw frame fields with another raw frame."""
         if isinstance(other, self.__class__):
             other_frame = typing.cast(RawFrame, other)
-            return all((
-                self.timestamp == other_frame.timestamp,
-                self.identifier == other_frame.identifier,
-                self.type == other_frame.type,
-                self.flags == other_frame.flags,
-                self.info == other_frame.info,
-                self.payload == other_frame.payload))
+            return all(
+                (
+                    self.timestamp == other_frame.timestamp,
+                    self.identifier == other_frame.identifier,
+                    self.type == other_frame.type,
+                    self.flags == other_frame.flags,
+                    self.info == other_frame.info,
+                    self.payload == other_frame.payload,
+                )
+            )
         else:
             return NotImplemented
 
     def __repr__(self):
         # type: () -> typing.Text
-        """RawFrame debug representation.
+        """Return a debug representation of the raw frame.
 
         >>> RawFrame(1, 2, constants.FrameType.CAN_DATA, 3, 4)
         RawFrame(timestamp=0x1, identifier=0x2, type=FrameType.CAN_DATA, flags=0x3, info=0x4)
         """
         optional = []
         if self.flags != 0:
-            optional.append('flags=0x{:x}'.format(self.flags))
+            optional.append("flags=0x{:x}".format(self.flags))
         if self.info != 0:
-            optional.append('info=0x{:x}'.format(self.info))
+            optional.append("info=0x{:x}".format(self.info))
         if self.payload:
-            optional.append('len(payload)={}'.format(len(self.payload)))
+            optional.append("len(payload)={}".format(len(self.payload)))
         if optional:
-            optional_params = ', {}'.format(", ".join(optional))
+            optional_params = ", {}".format(", ".join(optional))
         else:
-            optional_params = ''
+            optional_params = ""
         return "{}(timestamp=0x{:x}, identifier=0x{:x}, type={}{})".format(
             type(self).__name__,
             self.timestamp,
             self.identifier,
             self.type,
-            optional_params)
+            optional_params,
+        )
 
 
 class CanFrame(Frame):
@@ -401,15 +421,11 @@ class CanFrame(Frame):
         payload(bytes): Payload.
     """
 
-    __slots__ = [
-        "identifier",
-        "echo",
-        "_type",
-        "timestamp",
-        "payload"]
+    __slots__ = ["identifier", "echo", "_type", "timestamp", "payload"]
 
     def __init__(self, identifier, type=constants.FrameType.CAN_DATA, payload=b""):
         # type: (typing.Union[CanIdentifier, int], constants.FrameType, bytes) -> None
+        """Initialize a CAN frame with its identifier, type, and payload."""
         if isinstance(identifier, int):
             self.identifier = CanIdentifier(identifier)
         else:
@@ -421,9 +437,11 @@ class CanFrame(Frame):
 
     @classmethod
     def from_raw(cls, frame):
-        """Convert from RawFrame.
+        r"""Convert from RawFrame.
 
-        >>> raw = RawFrame(5, 0x20000001, constants.FrameType.CAN_DATA, _cconsts.NX_FRAME_FLAGS_TRANSMIT_ECHO, 0, b'')
+        >>> raw = RawFrame(
+        ...     5, 0x20000001, constants.FrameType.CAN_DATA,
+        ...     _cconsts.NX_FRAME_FLAGS_TRANSMIT_ECHO, 0, b'')
         >>> CanFrame.from_raw(raw)
         CanFrame(CanIdentifier(0x1, extended=True), echo=True, timestamp=0x5)
         """
@@ -451,23 +469,28 @@ class CanFrame(Frame):
 
     @property
     def type(self):
+        """Return the CAN frame type."""
         return self._type
 
     def __eq__(self, other):
+        """Compare CAN frame fields with another CAN frame."""
         if isinstance(other, self.__class__):
             other_frame = typing.cast(CanFrame, other)
-            return all((
-                self.identifier == other_frame.identifier,
-                self.echo == other_frame.echo,
-                self.type == other_frame.type,
-                self.timestamp == other_frame.timestamp,
-                self.payload == other_frame.payload))
+            return all(
+                (
+                    self.identifier == other_frame.identifier,
+                    self.echo == other_frame.echo,
+                    self.type == other_frame.type,
+                    self.timestamp == other_frame.timestamp,
+                    self.payload == other_frame.payload,
+                )
+            )
         else:
             return NotImplemented
 
     def __repr__(self):
         # type: () -> typing.Text
-        """CanFrame debug representation.
+        r"""Return a debug representation of the CAN frame.
 
         >>> CanFrame(1)
         CanFrame(CanIdentifier(0x1))
@@ -476,21 +499,18 @@ class CanFrame(Frame):
         """
         optional = []
         if self.echo:
-            optional.append('echo={}'.format(self.echo))
+            optional.append("echo={}".format(self.echo))
         if self.type != constants.FrameType.CAN_DATA:
-            optional.append('type={}'.format(self.type))
+            optional.append("type={}".format(self.type))
         if self.timestamp != 0:
-            optional.append('timestamp=0x{:x}'.format(self.timestamp))
+            optional.append("timestamp=0x{:x}".format(self.timestamp))
         if self.payload:
-            optional.append('len(payload)={}'.format(len(self.payload)))
+            optional.append("len(payload)={}".format(len(self.payload)))
         if optional:
-            optional_params = ', {}'.format(", ".join(optional))
+            optional_params = ", {}".format(", ".join(optional))
         else:
-            optional_params = ''
-        return "{}({}{})".format(
-            type(self).__name__,
-            self.identifier,
-            optional_params)
+            optional_params = ""
+        return "{}({}{})".format(type(self).__name__, self.identifier, optional_params)
 
 
 class CanBusErrorFrame(Frame):
@@ -516,10 +536,12 @@ class CanBusErrorFrame(Frame):
         "tcvr_err",
         "bus_err",
         "tx_err_count",
-        "rx_err_count"]
+        "rx_err_count",
+    ]
 
     def __init__(self, timestamp, state, tcvr_err, bus_err, tx_err_count, rx_err_count):
         # type: (int, constants.CanCommState, bool, constants.CanLastErr, int, int) -> None
+        """Initialize a CAN bus error frame with its reported state and counters."""
         self.timestamp = timestamp
         self.state = state
         self.tcvr_err = tcvr_err
@@ -529,9 +551,11 @@ class CanBusErrorFrame(Frame):
 
     @classmethod
     def from_raw(cls, frame):
-        """Convert from RawFrame.
+        r"""Convert from RawFrame.
 
-        >>> raw = RawFrame(0x64, 0x0, constants.FrameType.CAN_BUS_ERROR, 0, 0, b'\\x00\\x01\\x02\\x03\\x04')
+        >>> raw = RawFrame(
+        ...     0x64, 0x0, constants.FrameType.CAN_BUS_ERROR, 0, 0,
+        ...     b'\x00\x01\x02\x03\x04')
         >>> CanBusErrorFrame.from_raw(raw)
         CanBusErrorFrame(0x64, CanCommState.ERROR_ACTIVE, True, CanLastErr.ACK, 1, 2)
         """
@@ -546,7 +570,9 @@ class CanBusErrorFrame(Frame):
     def to_raw(self):
         """Convert to RawFrame.
 
-        >>> CanBusErrorFrame(100, constants.CanCommState.BUS_OFF, True, constants.CanLastErr.STUFF, 1, 2).to_raw()
+        >>> CanBusErrorFrame(
+        ...     100, constants.CanCommState.BUS_OFF, True,
+        ...     constants.CanLastErr.STUFF, 1, 2).to_raw()
         RawFrame(timestamp=0x64, identifier=0x0, type=FrameType.CAN_BUS_ERROR, len(payload)=5)
         """
         identifier = 0
@@ -565,26 +591,33 @@ class CanBusErrorFrame(Frame):
 
     @property
     def type(self):
+        """Return the CAN bus error frame type."""
         return constants.FrameType.CAN_BUS_ERROR
 
     def __eq__(self, other):
+        """Compare CAN bus error fields with another CAN bus error frame."""
         if isinstance(other, self.__class__):
             other_frame = typing.cast(CanBusErrorFrame, other)
-            return all((
-                self.timestamp == other_frame.timestamp,
-                self.state == other_frame.state,
-                self.tcvr_err == other_frame.tcvr_err,
-                self.bus_err == other_frame.bus_err,
-                self.tx_err_count == other_frame.tx_err_count,
-                self.rx_err_count == other_frame.rx_err_count))
+            return all(
+                (
+                    self.timestamp == other_frame.timestamp,
+                    self.state == other_frame.state,
+                    self.tcvr_err == other_frame.tcvr_err,
+                    self.bus_err == other_frame.bus_err,
+                    self.tx_err_count == other_frame.tx_err_count,
+                    self.rx_err_count == other_frame.rx_err_count,
+                )
+            )
         else:
             return NotImplemented
 
     def __repr__(self):
         # type: () -> typing.Text
-        """CanBusErrorFrame debug representation.
+        """Return a debug representation of the CAN bus error frame.
 
-        >>> CanBusErrorFrame(100, constants.CanCommState.BUS_OFF, True, constants.CanLastErr.STUFF, 1, 2)
+        >>> CanBusErrorFrame(
+        ...     100, constants.CanCommState.BUS_OFF, True,
+        ...     constants.CanLastErr.STUFF, 1, 2)
         CanBusErrorFrame(0x64, CanCommState.BUS_OFF, True, CanLastErr.STUFF, 1, 2)
         """
         return "{}(0x{:x}, {}, {}, {}, {}, {})".format(
@@ -594,7 +627,8 @@ class CanBusErrorFrame(Frame):
             self.tcvr_err,
             self.bus_err,
             self.tx_err_count,
-            self.rx_err_count)
+            self.rx_err_count,
+        )
 
 
 class LinFrame(object):
@@ -619,12 +653,14 @@ class LinFrame(object):
         "timestamp",
         "eventslot",
         "eventid",
-        "payload"]
+        "payload",
+    ]
 
     _FRAME_ID_MASK = 0x0000003F
 
     def __init__(self, identifier, type=constants.FrameType.LIN_DATA, payload=b""):
         # type: (int, constants.FrameType, bytes) -> None
+        """Initialize a LIN frame with its identifier, type, and payload."""
         self.identifier = identifier
         self.echo = False  # Used only for Read
         self.type = type
@@ -636,12 +672,18 @@ class LinFrame(object):
     @classmethod
     def from_raw(cls, frame):
         # type: (RawFrame) -> LinFrame
-        """Convert from RawFrame.
+        r"""Convert from RawFrame.
 
-        >>> raw = RawFrame(5, 2, constants.FrameType.LIN_DATA, 0x81, 1, b'\x01')
-        >>> LinFrame.from_raw(raw)
-        LinFrame(identifier=0x2, echo=True, timestamp=0x5, eventslot=True, eventid=1, len(payload)=1)
-        >>> raw = RawFrame(5, 2, constants.FrameType.LIN_DATA, _cconsts.NX_FRAME_FLAGS_TRANSMIT_ECHO, 0, b'\x01')
+        >>> raw = RawFrame(
+        ...     5, 2, constants.FrameType.LIN_DATA, 0x81, 1, b'\x01')
+        >>> lin_frame = LinFrame.from_raw(raw)
+        >>> lin_frame.identifier, lin_frame.echo, lin_frame.timestamp
+        (2, True, 5)
+        >>> lin_frame.eventslot, lin_frame.eventid, len(lin_frame.payload)
+        (True, 1, 1)
+        >>> raw = RawFrame(
+        ...     5, 2, constants.FrameType.LIN_DATA,
+        ...     _cconsts.NX_FRAME_FLAGS_TRANSMIT_ECHO, 0, b'\x01')
         >>> LinFrame.from_raw(raw)
         LinFrame(identifier=0x2, echo=True, timestamp=0x5, len(payload)=1)
         """
@@ -682,22 +724,26 @@ class LinFrame(object):
         return RawFrame(self.timestamp, self.identifier, self.type, flags, info, self.payload)
 
     def __eq__(self, other):
+        """Compare LIN frame fields with another LIN frame."""
         if isinstance(other, self.__class__):
             other_frame = typing.cast(LinFrame, other)
-            return all((
-                self.identifier == other_frame.identifier,
-                self.echo == other_frame.echo,
-                self.type == other_frame.type,
-                self.timestamp == other_frame.timestamp,
-                self.eventslot == other_frame.eventslot,
-                self.eventid == other_frame.eventid,
-                self.payload == other_frame.payload))
+            return all(
+                (
+                    self.identifier == other_frame.identifier,
+                    self.echo == other_frame.echo,
+                    self.type == other_frame.type,
+                    self.timestamp == other_frame.timestamp,
+                    self.eventslot == other_frame.eventslot,
+                    self.eventid == other_frame.eventid,
+                    self.payload == other_frame.payload,
+                )
+            )
         else:
             return NotImplemented
 
     def __repr__(self):
         # type: () -> typing.Text
-        """LinFrame debug representation.
+        r"""Return a debug representation of the LIN frame.
 
         >>> LinFrame(2)
         LinFrame(identifier=0x2)
@@ -706,25 +752,24 @@ class LinFrame(object):
         """
         optional = []
         if self.echo:
-            optional.append('echo={}'.format(self.echo))
+            optional.append("echo={}".format(self.echo))
         if self.type != constants.FrameType.LIN_DATA:
-            optional.append('type={}'.format(self.type))
+            optional.append("type={}".format(self.type))
         if self.timestamp != 0:
-            optional.append('timestamp=0x{:x}'.format(self.timestamp))
+            optional.append("timestamp=0x{:x}".format(self.timestamp))
         if self.eventslot:
-            optional.append('eventslot={}'.format(self.eventslot))
+            optional.append("eventslot={}".format(self.eventslot))
         if self.eventid != 0:
-            optional.append('eventid={}'.format(self.eventid))
+            optional.append("eventid={}".format(self.eventid))
         if self.payload:
-            optional.append('len(payload)={}'.format(len(self.payload)))
+            optional.append("len(payload)={}".format(len(self.payload)))
         if optional:
-            optional_params = ', {}'.format(", ".join(optional))
+            optional_params = ", {}".format(", ".join(optional))
         else:
-            optional_params = ''
+            optional_params = ""
         return "{}(identifier=0x{:x}{})".format(
-            type(self).__name__,
-            self.identifier,
-            optional_params)
+            type(self).__name__, self.identifier, optional_params
+        )
 
 
 class LinBusErrorFrame(Frame):
@@ -750,10 +795,12 @@ class LinBusErrorFrame(Frame):
         "bus_err",
         "err_id",
         "err_received",
-        "err_expected"]
+        "err_expected",
+    ]
 
     def __init__(self, timestamp, state, bus_err, err_id, err_received, err_expected):
         # type: (int, constants.LinCommState, constants.LinLastErr, int, int, int) -> None
+        """Initialize a LIN bus error frame with its reported error fields."""
         self.timestamp = timestamp
         self.state = state
         self.bus_err = bus_err
@@ -763,9 +810,11 @@ class LinBusErrorFrame(Frame):
 
     @classmethod
     def from_raw(cls, frame):
-        """Convert from RawFrame.
+        r"""Convert from RawFrame.
 
-        >>> raw = RawFrame(0x64, 0x0, constants.FrameType.LIN_BUS_ERROR, 0, 0, b'\\x00\\x01\\x02\\x03\\x04')
+        >>> raw = RawFrame(
+        ...     0x64, 0x0, constants.FrameType.LIN_BUS_ERROR, 0, 0,
+        ...     b'\x00\x01\x02\x03\x04')
         >>> LinBusErrorFrame.from_raw(raw)
         LinBusErrorFrame(0x64, LinCommState.IDLE, LinLastErr.UNKNOWN_ID, 0x2, 3, 4)
         """
@@ -780,7 +829,9 @@ class LinBusErrorFrame(Frame):
     def to_raw(self):
         """Convert to RawFrame.
 
-        >>> LinBusErrorFrame(100, constants.LinCommState.INACTIVE, constants.LinLastErr.UNKNOWN_ID, 2, 3, 4).to_raw()
+        >>> LinBusErrorFrame(
+        ...     100, constants.LinCommState.INACTIVE,
+        ...     constants.LinLastErr.UNKNOWN_ID, 2, 3, 4).to_raw()
         RawFrame(timestamp=0x64, identifier=0x0, type=FrameType.LIN_BUS_ERROR, len(payload)=5)
         """
         identifier = 0
@@ -799,26 +850,33 @@ class LinBusErrorFrame(Frame):
 
     @property
     def type(self):
+        """Return the LIN bus error frame type."""
         return constants.FrameType.LIN_BUS_ERROR
 
     def __eq__(self, other):
+        """Compare LIN bus error fields with another LIN bus error frame."""
         if isinstance(other, self.__class__):
             other_frame = typing.cast(LinBusErrorFrame, other)
-            return all((
-                self.timestamp == other_frame.timestamp,
-                self.state == other_frame.state,
-                self.bus_err == other_frame.bus_err,
-                self.err_id == other_frame.err_id,
-                self.err_received == other_frame.err_received,
-                self.err_expected == other_frame.err_expected))
+            return all(
+                (
+                    self.timestamp == other_frame.timestamp,
+                    self.state == other_frame.state,
+                    self.bus_err == other_frame.bus_err,
+                    self.err_id == other_frame.err_id,
+                    self.err_received == other_frame.err_received,
+                    self.err_expected == other_frame.err_expected,
+                )
+            )
         else:
             return NotImplemented
 
     def __repr__(self):
         # type: () -> typing.Text
-        """LinBusErrorFrame debug representation.
+        """Return a debug representation of the LIN bus error frame.
 
-        >>> LinBusErrorFrame(100, constants.LinCommState.INACTIVE, constants.LinLastErr.CRC, 1, 2, 3)
+        >>> LinBusErrorFrame(
+        ...     100, constants.LinCommState.INACTIVE,
+        ...     constants.LinLastErr.CRC, 1, 2, 3)
         LinBusErrorFrame(0x64, LinCommState.INACTIVE, LinLastErr.CRC, 0x1, 2, 3)
         """
         return "{}(0x{:x}, {}, {}, 0x{:x}, {}, {})".format(
@@ -828,7 +886,8 @@ class LinBusErrorFrame(Frame):
             self.bus_err,
             self.err_id,
             self.err_received,
-            self.err_expected)
+            self.err_expected,
+        )
 
 
 class DelayFrame(Frame):
@@ -841,11 +900,11 @@ class DelayFrame(Frame):
         offset(int): Time to delay in milliseconds.
     """
 
-    __slots__ = [
-        "offset"]
+    __slots__ = ["offset"]
 
     def __init__(self, offset):
         # type: (int) -> None
+        """Initialize a delay frame with its offset in milliseconds."""
         self.offset = offset
 
     @classmethod
@@ -867,14 +926,16 @@ class DelayFrame(Frame):
         identifier = 0
         flags = 0
         info = 0
-        payload = b''
+        payload = b""
         return RawFrame(self.offset, identifier, self.type, flags, info, payload)
 
     @property
     def type(self):
+        """Return the delay frame type."""
         return constants.FrameType.SPECIAL_DELAY
 
     def __eq__(self, other):
+        """Compare delay offsets with another delay frame."""
         if isinstance(other, self.__class__):
             other_frame = typing.cast(DelayFrame, other)
             return self.offset == other_frame.offset
@@ -883,7 +944,7 @@ class DelayFrame(Frame):
 
     def __repr__(self):
         # type: () -> typing.Text
-        """DelayFrame debug representation.
+        """Return a debug representation of the delay frame.
 
         >>> DelayFrame(250)
         DelayFrame(250)
@@ -905,11 +966,11 @@ class LogTriggerFrame(Frame):
         timestamp(int): Absolute time that the trigger occurred.
     """
 
-    __slots__ = [
-        "timestamp"]
+    __slots__ = ["timestamp"]
 
     def __init__(self, timestamp):
         # type: (int) -> None
+        """Initialize a log-trigger frame with its timestamp."""
         self.timestamp = timestamp
 
     @classmethod
@@ -931,14 +992,16 @@ class LogTriggerFrame(Frame):
         identifier = 0
         flags = 0
         info = 0
-        payload = b''
+        payload = b""
         return RawFrame(self.timestamp, identifier, self.type, flags, info, payload)
 
     @property
     def type(self):
+        """Return the log-trigger frame type."""
         return constants.FrameType.SPECIAL_LOG_TRIGGER
 
     def __eq__(self, other):
+        """Compare trigger timestamps with another log-trigger frame."""
         if isinstance(other, self.__class__):
             other_frame = typing.cast(LogTriggerFrame, other)
             return self.timestamp == other_frame.timestamp
@@ -947,7 +1010,7 @@ class LogTriggerFrame(Frame):
 
     def __repr__(self):
         # type: () -> typing.Text
-        """LogTriggerFrame debug representation.
+        """Return a debug representation of the log-trigger frame.
 
         >>> LogTriggerFrame(250)
         LogTriggerFrame(0xfa)
@@ -965,11 +1028,11 @@ class StartTriggerFrame(Frame):
         timestamp(int): Absolute time that the trigger occurred.
     """
 
-    __slots__ = [
-        "timestamp"]
+    __slots__ = ["timestamp"]
 
     def __init__(self, timestamp):
         # type: (int) -> None
+        """Initialize a start-trigger frame with its timestamp."""
         self.timestamp = timestamp
 
     @classmethod
@@ -991,14 +1054,16 @@ class StartTriggerFrame(Frame):
         identifier = 0
         flags = 0
         info = 0
-        payload = b''
+        payload = b""
         return RawFrame(self.timestamp, identifier, self.type, flags, info, payload)
 
     @property
     def type(self):
+        """Return the start-trigger frame type."""
         return constants.FrameType.SPECIAL_START_TRIGGER
 
     def __eq__(self, other):
+        """Compare trigger timestamps with another start-trigger frame."""
         if isinstance(other, self.__class__):
             other_frame = typing.cast(StartTriggerFrame, other)
             return self.timestamp == other_frame.timestamp
@@ -1007,7 +1072,7 @@ class StartTriggerFrame(Frame):
 
     def __repr__(self):
         # type: () -> typing.Text
-        """StartTriggerFrame debug representation.
+        """Return a debug representation of the start-trigger frame.
 
         >>> StartTriggerFrame(250)
         StartTriggerFrame(0xfa)

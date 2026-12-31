@@ -8,6 +8,7 @@ from nixnet import errors
 
 
 def check_for_error(error_code):
+    """Raise or warn for an NI-XNET status code."""
     if error_code & _cconsts.NX_STATUS_ERROR:
         raise_xnet_error(error_code)
     elif error_code != _cconsts.NX_SUCCESS:
@@ -16,11 +17,13 @@ def check_for_error(error_code):
 
 
 def raise_xnet_error(error_code):
+    """Raise an XnetError for an NI-XNET status code."""
     status = status_to_string(error_code)
     raise errors.XnetError(status, error_code)
 
 
 def status_to_string(status_code):
+    """Return the NI-XNET message for a status code."""
     buffer_size = 2048
     buffer_size_ctypes = _ctypedefs.u32(buffer_size)
     buffer_ctypes = ctypes.create_string_buffer(buffer_size)
