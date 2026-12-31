@@ -5,6 +5,7 @@ from nixnet import _cconsts
 
 class Err(enum.Enum):
     """Error codes returned by NI-XNET."""
+
     # An internal error occurred in the NI-XNET driver. Please contact National
     # Instruments and provide the information from the file
     # %LOCALAPPDATA%\\National Instruments\\NI-XNET\\log\\niXntErr.log. On Windows XP,
@@ -932,7 +933,9 @@ class Err(enum.Enum):
     J1939_ADDRESS_LOST = _cconsts.NX_ERR_J1939_ADDRESS_LOST
     # The next packet value of the received J1939 TP.CM_CTS message is larger than
     # the total number of packets.
-    J1939_CTS_NEXT_PCK_LARGER_TOTAL_PCK_NUM = _cconsts.NX_ERR_J1939_CTS_NEXT_PCK_LARGER_TOTAL_PCK_NUM
+    J1939_CTS_NEXT_PCK_LARGER_TOTAL_PCK_NUM = (
+        _cconsts.NX_ERR_J1939_CTS_NEXT_PCK_LARGER_TOTAL_PCK_NUM
+    )
     # The received J1939 TP.CM_CTS message has a number of packets of 0, but the
     # next packet number is not 255.
     J1939_CTS_NEXT_PCK = _cconsts.NX_ERR_J1939_CTS_NEXT_PCK
@@ -1036,6 +1039,7 @@ class Err(enum.Enum):
 
 class Warn(enum.Enum):
     """Warning codes returned by NI-XNET."""
+
     # The CAN FD baud rate you supplied exceeds the capabilities the transceiver
     # manufacturer specified. In our internal testing, we have found this baud
     # rate to run, but bus errors may be detected or generated during
@@ -1059,7 +1063,9 @@ class Warn(enum.Enum):
     # On Windows XP, the file can be found under %USERPROFILE%\\Local
     # Settings\\Application Data\\National Instruments\\NI-XNET\\log. Please note that
     # this location may be hidden on your computer.
-    DATABASE_IMPORT_FIBEX_NO_XNET_FILE_PLUS_WARNING = _cconsts.NX_WARN_DATABASE_IMPORT_FIBEX_NO_XNET_FILE_PLUS_WARNING
+    DATABASE_IMPORT_FIBEX_NO_XNET_FILE_PLUS_WARNING = (
+        _cconsts.NX_WARN_DATABASE_IMPORT_FIBEX_NO_XNET_FILE_PLUS_WARNING
+    )
     # Close Database returns a warning instead of an error when an invalid
     # reference is passed to the function.
     DATABASE_BAD_REFERENCE = _cconsts.NX_WARN_DATABASE_BAD_REFERENCE
@@ -1073,6 +1079,8 @@ class Warn(enum.Enum):
 
 
 class ObjectClass(enum.Enum):
+    """Database object classes recognized by NI-XNET."""
+
     DATABASE = _cconsts.NX_CLASS_DATABASE
     CLUSTER = _cconsts.NX_CLASS_CLUSTER
     FRAME = _cconsts.NX_CLASS_FRAME
@@ -1150,6 +1158,7 @@ class CreateSessionMode(enum.Enum):
             This mode does not use any hardware. It is used to convert data
             between the signal representation and frame representation.
     """
+
     SIGNAL_IN_SINGLE_POINT = _cconsts.NX_MODE_SIGNAL_IN_SINGLE_POINT
     SIGNAL_IN_WAVEFORM = _cconsts.NX_MODE_SIGNAL_IN_WAVEFORM
     SIGNAL_IN_XY = _cconsts.NX_MODE_SIGNAL_IN_XY
@@ -1203,6 +1212,7 @@ class StartStopScope(enum.Enum):
             previously started session is considered a no-op. This operation
             waits for the session to start before completing.
     """
+
     NORMAL = _cconsts.NX_START_STOP_NORMAL
     SESSION_ONLY = _cconsts.NX_START_STOP_SESSION_ONLY
     INTERFACE_ONLY = _cconsts.NX_START_STOP_INTERFACE_ONLY
@@ -1210,7 +1220,7 @@ class StartStopScope(enum.Enum):
 
 
 class BlinkMode(enum.Enum):
-    '''Interface blink mode.
+    """Interface blink mode.
 
     Values:
         DISABLE:
@@ -1220,12 +1230,15 @@ class BlinkMode(enum.Enum):
             Enable blinking for identification.  Both LEDs of the interface's
             physical port turn on and off.  The hardware blinks the LEDs
             automatically until you disable.
-    '''
+    """
+
     DISABLE = _cconsts.NX_BLINK_DISABLE
     ENABLE = _cconsts.NX_BLINK_ENABLE
 
 
 class ReadState(enum.Enum):
+    """Session state values that can be read through NI-XNET."""
+
     TIME_CURRENT = _cconsts.NX_STATE_TIME_CURRENT
     TIME_COMMUNICATING = _cconsts.NX_STATE_TIME_COMMUNICATING
     TIME_START = _cconsts.NX_STATE_TIME_START
@@ -1238,6 +1251,8 @@ class ReadState(enum.Enum):
 
 
 class WriteState(enum.Enum):
+    """Session state values that can be written through NI-XNET."""
+
     LIN_SCHEDULE_CHANGE = _cconsts.NX_STATE_LIN_SCHEDULE_CHANGE
     LIN_DIAGNOSTIC_SCHEDULE_CHANGE = _cconsts.NX_STATE_LIN_DIAGNOSTIC_SCHEDULE_CHANGE
     FLEX_RAY_SYMBOL = _cconsts.NX_STATE_FLEX_RAY_SYMBOL
@@ -1272,6 +1287,7 @@ class CanFdIsoMode(enum.Enum):
             mode, so you can communicate with other ISO CAN FD devices. Use this
             mode only for compatibility with existing applications.
     """
+
     ISO = _cconsts.NX_CAN_FD_MODE_ISO
     NON_ISO = _cconsts.NX_CAN_FD_MODE_NON_ISO
     ISO_LEGACY = _cconsts.NX_CAN_FD_MODE_ISO_LEGACY
@@ -1290,6 +1306,7 @@ class SessionInfoState(enum.Enum):
             stopped. This state may occur when using ``start`` or ``stop`` with
             ``StartStopScope.SESSION_ONLY``.
     """
+
     STOPPED = _cconsts.NX_SESSION_INFO_STATE_STOPPED
     STARTED = _cconsts.NX_SESSION_INFO_STATE_STARTED
     MIX = _cconsts.NX_SESSION_INFO_STATE_MIX
@@ -1337,6 +1354,7 @@ class CanCommState(enum.Enum):
             to the Init state. When the interface stops due to the Bus Off state,
             it remains in that state until you restart.
     """
+
     ERROR_ACTIVE = _cconsts.NX_CAN_COMM_STATE_ERROR_ACTIVE
     ERROR_PASSIVE = _cconsts.NX_CAN_COMM_STATE_ERROR_PASSIVE
     BUS_OFF = _cconsts.NX_CAN_COMM_STATE_BUS_OFF
@@ -1344,7 +1362,7 @@ class CanCommState(enum.Enum):
 
 
 class CanLastErr(enum.Enum):
-    """CAN Last Error
+    """CAN Last Error.
 
     Values:
         NONE:
@@ -1374,6 +1392,7 @@ class CanLastErr(enum.Enum):
             The CRC contained within a received frame does not match the CRC
             calculated for the incoming bits.
     """
+
     NONE = _cconsts.NX_CAN_LAST_ERR_NONE
     STUFF = _cconsts.NX_CAN_LAST_ERR_STUFF
     FORM = _cconsts.NX_CAN_LAST_ERR_FORM
@@ -1403,12 +1422,15 @@ class CanIoMode(enum.Enum):
             the data portion of the CAN frame is transferred at a different (higher) baud rate
             (defined by :any:`Cluster.can_fd_baud_rate` or :any:`Interface.can_fd_baud_rate`).
     """
+
     CAN = _cconsts.NX_CAN_IO_MODE_CAN
     CAN_FD = _cconsts.NX_CAN_IO_MODE_CAN_FD
     CAN_FD_BRS = _cconsts.NX_CAN_IO_MODE_CAN_FD_BRS
 
 
 class FlexRayPocState(enum.Enum):
+    """FlexRay protocol operation control states."""
+
     DEFAULT_CONFIG = _cconsts.NX_FLEX_RAY_POC_STATE_DEFAULT_CONFIG
     READY = _cconsts.NX_FLEX_RAY_POC_STATE_READY
     NORMAL_ACTIVE = _cconsts.NX_FLEX_RAY_POC_STATE_NORMAL_ACTIVE
@@ -1419,7 +1441,7 @@ class FlexRayPocState(enum.Enum):
 
 
 class LinCommState(enum.Enum):
-    '''LIN Comm State
+    """LIN Comm State.
 
     Values:
         IDLE:
@@ -1447,14 +1469,15 @@ class LinCommState(enum.Enum):
             transitions to Inactive. To place the interface into sleep mode,
             set the XNET Session Interface:LIN:Sleep property when you detect
             the Inactive state.
-    '''
+    """
+
     IDLE = _cconsts.NX_LIN_COMM_STATE_IDLE
     ACTIVE = _cconsts.NX_LIN_COMM_STATE_ACTIVE
     INACTIVE = _cconsts.NX_LIN_COMM_STATE_INACTIVE
 
 
 class LinDiagnosticSchedule(enum.Enum):
-    """LIN Diagnostic Schedule
+    """LIN Diagnostic Schedule.
 
     Values:
         NULL:
@@ -1510,13 +1533,14 @@ class LinDiagnosticSchedule(enum.Enum):
             schedule. Here again, the addressed slave may or may not respond to each
             header, depending on its specified P2min and STmin timings.
     """
+
     NULL = _cconsts.NX_LIN_DIAGNOSTIC_SCHEDULE_NULL
     MASTER_REQ = _cconsts.NX_LIN_DIAGNOSTIC_SCHEDULE_MASTER_REQ
     SLAVE_RESP = _cconsts.NX_LIN_DIAGNOSTIC_SCHEDULE_SLAVE_RESP
 
 
 class LinLastErr(enum.Enum):
-    '''LIN Comm Last Error Code
+    """LIN Comm Last Error Code.
 
     Values:
         NONE:
@@ -1537,7 +1561,8 @@ class LinLastErr(enum.Enum):
             Receiving the frame took longer than the LIN-specified timeout.
         CRC:
             The received checksum was different than the expected checksum.
-    '''
+    """
+
     NONE = _cconsts.NX_LIN_LAST_ERR_CODE_NONE
     UNKNOWN_ID = _cconsts.NX_LIN_LAST_ERR_CODE_UNKNOWN_ID
     FORM = _cconsts.NX_LIN_LAST_ERR_CODE_FORM
@@ -1548,7 +1573,7 @@ class LinLastErr(enum.Enum):
 
 
 class LinProtocolVer(enum.Enum):
-    """LIN Protocol Version
+    """LIN Protocol Version.
 
     Values:
         VER_1_2:
@@ -1562,6 +1587,7 @@ class LinProtocolVer(enum.Enum):
         VER_2_2:
             Version 2.2
     """
+
     VER_1_2 = _cconsts.NX_LIN_PROTOCOL_VER_1_2
     VER_1_3 = _cconsts.NX_LIN_PROTOCOL_VER_1_3
     VER_2_0 = _cconsts.NX_LIN_PROTOCOL_VER_2_0
@@ -1570,12 +1596,16 @@ class LinProtocolVer(enum.Enum):
 
 
 class Condition(enum.Enum):
+    """Conditions that can be awaited on an NI-XNET session."""
+
     TRANSMIT_COMPLETE = _cconsts.NX_CONDITION_TRANSMIT_COMPLETE
     INTF_COMMUNICATING = _cconsts.NX_CONDITION_INTF_COMMUNICATING
     INTF_REMOTE_WAKEUP = _cconsts.NX_CONDITION_INTF_REMOTE_WAKEUP
 
 
 class GetDbcAttributeMode(enum.Enum):
+    """Modes for querying DBC attributes."""
+
     ATTRIBUTE = _cconsts.NX_GET_DBC_MODE_ATTRIBUTE
     ENUMERATION_LIST = _cconsts.NX_GET_DBC_MODE_ENUMERATION_LIST
     ATTRIBUTE_LIST = _cconsts.NX_GET_DBC_MODE_ATTRIBUTE_LIST
@@ -1583,24 +1613,29 @@ class GetDbcAttributeMode(enum.Enum):
 
 
 class Merge(enum.Enum):
-    """Cluster Merge Behavior
+    """Cluster Merge Behavior.
 
     Values:
         COPY_USE_SOURCE:
             The target object with all dependent child objects
             is removed from the target cluster and replaced by the source objects.
         COPY_USE_TARGET:
-            The source object is ignored (the target cluster object with child objects remains unchanged).
+            The source object is ignored (the target cluster object with
+            child objects remains unchanged).
         MERGE_USE_SOURCE:
-            This adds child objects from the source object to child objects from the destination object.
+            This adds child objects from the source object to child objects
+            from the destination object.
             If target object contains a child object with the same name,
             the child object from the source frame replaces it.
-            The source object properties (for example, payload length of the frame) replace the target properties.
+            The source object properties (for example, payload length of the
+            frame) replace the target properties.
         MERGE_USE_TARGET:
-            This adds child objects from the source object to child objects from the destination object.
+            This adds child objects from the source object to child objects
+            from the destination object.
             If the target object contains a child object with the same name, it remains unchanged.
             The target object properties remain unchanged (for example, payload length).
     """
+
     COPY_USE_SOURCE = _cconsts.NXDB_MERGE_COPY_USE_SOURCE
     COPY_USE_TARGET = _cconsts.NXDB_MERGE_COPY_USE_TARGET
     MERGE_USE_SOURCE = _cconsts.NXDB_MERGE_MERGE_USE_SOURCE
@@ -1608,7 +1643,7 @@ class Merge(enum.Enum):
 
 
 class DongleState(enum.Enum):
-    '''Dongle State.
+    """Dongle State.
 
     Values:
         NO_DONGLE_NO_EXT_POWER:
@@ -1625,7 +1660,8 @@ class DongleState(enum.Enum):
             Comm Error.
         OVERCURRENT:
             Overcurrent.
-    '''
+    """
+
     NO_DONGLE_NO_EXT_POWER = _cconsts.NX_DONGLE_STATE_NO_DONGLE_NO_EXT_POWER
     NO_DONGLE_EXT_POWER = _cconsts.NX_DONGLE_STATE_NO_DONGLE_EXT_POWER
     DONGLE_NO_EXT_POWER = _cconsts.NX_DONGLE_STATE_DONGLE_NO_EXT_POWER
@@ -1636,7 +1672,7 @@ class DongleState(enum.Enum):
 
 
 class DongleId(enum.Enum):
-    '''Dongle ID
+    """Dongle ID.
 
     Values:
         HSCAN:
@@ -1647,7 +1683,8 @@ class DongleId(enum.Enum):
             LIN
         DONGLE_LESS:
             Dongle-Less Design
-    '''
+    """
+
     LSCAN = _cconsts.NX_DONGLE_ID_LS_CAN
     HSCAN = _cconsts.NX_DONGLE_ID_HS_CAN
     SWCAN = _cconsts.NX_DONGLE_ID_SW_CAN
@@ -1658,11 +1695,12 @@ class DongleId(enum.Enum):
 
 
 class Phase(enum.Enum):
-    '''Version Phase.
+    """Version Phase.
 
     Values:
         RELEASE
-    '''
+    """
+
     DEVELOPMENT = _cconsts.NX_PHASE_DEVELOPMENT
     ALPHA = _cconsts.NX_PHASE_ALPHA
     BETA = _cconsts.NX_PHASE_BETA
@@ -1670,7 +1708,7 @@ class Phase(enum.Enum):
 
 
 class DevForm(enum.Enum):
-    '''Device physical form factor.
+    """Device physical form factor.
 
     Values:
         C_SERIES
@@ -1679,7 +1717,8 @@ class DevForm(enum.Enum):
         PXI
         PXIE
         USB
-    '''
+    """
+
     C_SERIES = _cconsts.NX_DEV_FORM_C_SERIES
     PCI = _cconsts.NX_DEV_FORM_PCI
     PCIE = _cconsts.NX_DEV_FORM_PCIE
@@ -1689,18 +1728,19 @@ class DevForm(enum.Enum):
 
 
 class CanTermCap(enum.Enum):
-    '''CAN Termination Capability.
+    """CAN Termination Capability.
 
     Values:
         NO
         YES
-    '''
+    """
+
     NO = _cconsts.NX_CAN_TERM_CAP_NO
     YES = _cconsts.NX_CAN_TERM_CAP_YES
 
 
 class CanTerm(enum.Enum):
-    '''CAN Termination.
+    """CAN Termination.
 
     Different CAN hardware has different termination requirements, and the OFF
     and ON values have different meanings.
@@ -1739,13 +1779,14 @@ class CanTerm(enum.Enum):
 
     The ISO standard requires Single-Wire transceivers to have a 9.09 kOhms
     resistor, and no additional configuration is supported.
-    '''
+    """
+
     OFF = _cconsts.NX_CAN_TERM_OFF
     ON = _cconsts.NX_CAN_TERM_ON
 
 
 class CanTcvrCap(enum.Enum):
-    '''CAN bus phusical transceivers support.
+    """CAN bus phusical transceivers support.
 
     Values:
         HS:
@@ -1756,7 +1797,8 @@ class CanTcvrCap(enum.Enum):
             XS (HS//FD, LS/FT, SW, or External)
         XSHSLS:
             XS (HS//FD, LS/FT)
-    '''
+    """
+
     HS = _cconsts.NX_CAN_TCVR_CAP_HS
     LS = _cconsts.NX_CAN_TCVR_CAP_LS
     XS = _cconsts.NX_CAN_TCVR_CAP_XS
@@ -1777,6 +1819,7 @@ class Protocol(enum.Enum):
         LIN:
             LIN protocol.
     """
+
     UNKNOWN = _cconsts.NX_PROTOCOL_UNKNOWN
     CAN = _cconsts.NX_PROTOCOL_CAN
     FLEX_RAY = _cconsts.NX_PROTOCOL_FLEX_RAY
@@ -1797,12 +1840,13 @@ class AppProtocol(enum.Enum):
             *   Using a special notation for J1939 identifiers.
             *   Using J1939 address claiming.
     """
+
     NONE = _cconsts.NX_APP_PROTOCOL_NONE
     J1939 = _cconsts.NX_APP_PROTOCOL_J1939
 
 
 class CanTcvrState(enum.Enum):
-    '''CAN Transceiver State.
+    """CAN Transceiver State.
 
     Values:
         NORMAL:
@@ -1881,7 +1925,8 @@ class CanTcvrState(enum.Enum):
             transition from sleep to this Single Wire High-Speed mode.
             Therefore, setting the mode to Sleep from Single Wire High-Speed
             mode returns an error.
-    '''
+    """
+
     NORMAL = _cconsts.NX_CAN_TCVR_STATE_NORMAL
     SLEEP = _cconsts.NX_CAN_TCVR_STATE_SLEEP
     SW_WAKEUP = _cconsts.NX_CAN_TCVR_STATE_SW_WAKEUP
@@ -1889,7 +1934,7 @@ class CanTcvrState(enum.Enum):
 
 
 class CanTcvrType(enum.Enum):
-    '''CAN Transceiver Type
+    """CAN Transceiver Type.
 
     Values:
         High-Speed (HS):
@@ -1912,7 +1957,8 @@ class CanTcvrType(enum.Enum):
             This configuration allows you to disconnect the CAN controller chip
             from the connector. You can use this value when you physically
             change the external transceiver.
-    '''
+    """
+
     HS = _cconsts.NX_CAN_TCVR_TYPE_HS
     LS = _cconsts.NX_CAN_TCVR_TYPE_LS
     SW = _cconsts.NX_CAN_TCVR_TYPE_SW
@@ -1921,12 +1967,14 @@ class CanTcvrType(enum.Enum):
 
 
 class FlexRayTerm(enum.Enum):
+    """FlexRay bus termination settings."""
+
     OFF = _cconsts.NX_FLEX_RAY_TERM_OFF
     ON = _cconsts.NX_FLEX_RAY_TERM_ON
 
 
 class LinSleep(enum.Enum):
-    '''LIN interface sleep/awake state
+    """LIN interface sleep/awake state.
 
     Values:
         REMOTE_SLEEP:
@@ -1939,7 +1987,8 @@ class LinSleep(enum.Enum):
             Set interface to sleep locally and not to interact with the network.
         LOCAL_WAKE:
             Set interface to awake locally and not to interact with the network.
-    '''
+    """
+
     REMOTE_SLEEP = _cconsts.NX_LIN_SLEEP_REMOTE_SLEEP
     REMOTE_WAKE = _cconsts.NX_LIN_SLEEP_REMOTE_WAKE
     LOCAL_SLEEP = _cconsts.NX_LIN_SLEEP_LOCAL_SLEEP
@@ -1947,13 +1996,14 @@ class LinSleep(enum.Enum):
 
 
 class LinTerm(enum.Enum):
-    '''LIN Termination'''
+    """LIN Termination."""
+
     OFF = _cconsts.NX_LIN_TERM_OFF
     ON = _cconsts.NX_LIN_TERM_ON
 
 
 class OutStrmTimng(enum.Enum):
-    '''Output Stream Timing
+    """Output Stream Timing.
 
     Values:
         IMMEDIATE:
@@ -1988,14 +2038,15 @@ class OutStrmTimng(enum.Enum):
 
             This can be used to emulate an ECU when the output stream list
             contains the frames the ECU transmits.
-    '''
+    """
+
     IMMEDIATE = _cconsts.NX_OUT_STRM_TIMNG_IMMEDIATE
     REPLAY_EXCLUSIVE = _cconsts.NX_OUT_STRM_TIMNG_REPLAY_EXCLUSIVE
     REPLAY_INCLUSIVE = _cconsts.NX_OUT_STRM_TIMNG_REPLAY_INCLUSIVE
 
 
 class CanPendTxOrder(enum.Enum):
-    '''Can Pending Transmit Order.
+    """Can Pending Transmit Order.
 
     Values:
         AS_SUBMITTED:
@@ -2018,18 +2069,23 @@ class CanPendTxOrder(enum.Enum):
             transmissions as the queue is re-evaluated), and lower priority
             messages may be delayed indefinitely due to frequent high-priority
             messages.
-    '''
+    """
+
     AS_SUBMITTED = _cconsts.NX_CAN_PEND_TX_ORDER_AS_SUBMITTED
     BY_IDENTIFIER = _cconsts.NX_CAN_PEND_TX_ORDER_BY_IDENTIFIER
 
 
 class FlexRaySleep(enum.Enum):
+    """FlexRay sleep and wake states."""
+
     LOCAL_SLEEP = _cconsts.NX_FLEX_RAY_SLEEP_LOCAL_SLEEP
     LOCAL_WAKE = _cconsts.NX_FLEX_RAY_SLEEP_LOCAL_WAKE
     REMOTE_WAKE = _cconsts.NX_FLEX_RAY_SLEEP_REMOTE_WAKE
 
 
 class FrmFlexRayChAssign(enum.Enum):
+    """FlexRay channel assignments for a frame."""
+
     A = _cconsts.NX_FRM_FLEX_RAY_CH_ASSIGN_A
     B = _cconsts.NX_FRM_FLEX_RAY_CH_ASSIGN_B
     AAND_B = _cconsts.NX_FRM_FLEX_RAY_CH_ASSIGN_AAND_B
@@ -2037,18 +2093,22 @@ class FrmFlexRayChAssign(enum.Enum):
 
 
 class ClstFlexRaySampClkPer(enum.Enum):
+    """FlexRay cluster sample clock periods."""
+
     P0125US = _cconsts.NX_CLST_FLEX_RAY_SAMP_CLK_PER_P0125US
     P025US = _cconsts.NX_CLST_FLEX_RAY_SAMP_CLK_PER_P025US
     P05US = _cconsts.NX_CLST_FLEX_RAY_SAMP_CLK_PER_P05US
 
 
 class FrmFlexRayTiming(enum.Enum):
+    """FlexRay frame transmission timing modes."""
+
     CYCLIC = _cconsts.NX_FRM_FLEX_RAY_TIMING_CYCLIC
     EVENT = _cconsts.NX_FRM_FLEX_RAY_TIMING_EVENT
 
 
 class FrmCanTiming(enum.Enum):
-    """CAN Frame Timing
+    """CAN Frame Timing.
 
     Values:
         CYCLIC_DATA:
@@ -2063,12 +2123,14 @@ class FrmCanTiming(enum.Enum):
         CYCLIC_REMOTE:
             The receiving ECU transmits the CAN remote frame in a cyclic (periodic) manner.
             The :any:`Frame.can_tx_time` property defines the time between cycles.
-            The transmitting ECU responds to each CAN remote frame by transmitting the associated CAN data frame.
+            The transmitting ECU responds to each CAN remote frame by transmitting
+            the associated CAN data frame.
         EVENT_REMOTE:
             The receiving ECU transmits the CAN remote frame in an event-driven manner.
             The :any:`Frame.can_tx_time` property defines the minimum interval.
             For NI-XNET, the event occurs when you write a frame to a session.
-            The transmitting ECU responds to each CAN remote frame by transmitting the associated CAN data frame.
+            The transmitting ECU responds to each CAN remote frame by transmitting
+            the associated CAN data frame.
         CYCLIC_EVENT:
             This timing type is a combination of the cyclic and event timing.
             The frame is transmitted when you write to a session,
@@ -2077,6 +2139,7 @@ class FrmCanTiming(enum.Enum):
             There is no minimum interval time defined in this mode,
             so be careful not to write too frequently to avoid creating a high busload.
     """
+
     CYCLIC_DATA = _cconsts.NX_FRM_CAN_TIMING_CYCLIC_DATA
     EVENT_DATA = _cconsts.NX_FRM_CAN_TIMING_EVENT_DATA
     CYCLIC_REMOTE = _cconsts.NX_FRM_CAN_TIMING_CYCLIC_REMOTE
@@ -2085,7 +2148,7 @@ class FrmCanTiming(enum.Enum):
 
 
 class SigByteOrdr(enum.Enum):
-    """Signal Byte Order
+    """Signal Byte Order.
 
     Values:
         Little Endian:
@@ -2104,12 +2167,13 @@ class SigByteOrdr(enum.Enum):
 
             **Big Endian Signal with Start Bit 12**
     """
+
     LITTLE_ENDIAN = _cconsts.NX_SIG_BYTE_ORDR_LITTLE_ENDIAN
     BIG_ENDIAN = _cconsts.NX_SIG_BYTE_ORDR_BIG_ENDIAN
 
 
 class SigDataType(enum.Enum):
-    """Signal Data Type
+    """Signal Data Type.
 
     Values:
         SIGNED:
@@ -2119,6 +2183,7 @@ class SigDataType(enum.Enum):
         IEEE_FLOAT:
             Float value with 7 or 15 significant decimal digits (32 bit or 64 bit).
     """
+
     SIGNED = _cconsts.NX_SIG_DATA_TYPE_SIGNED
     UNSIGNED = _cconsts.NX_SIG_DATA_TYPE_UNSIGNED
     IEEE_FLOAT = _cconsts.NX_SIG_DATA_TYPE_IEEE_FLOAT
@@ -2142,6 +2207,7 @@ class LinSchedRunMode(enum.Enum):
             All communication stops immediately.
             A schedule with this run mode is called a *null schedule*.
     """
+
     CONTINUOUS = _cconsts.NX_LIN_SCHED_RUN_MODE_CONTINUOUS
     ONCE = _cconsts.NX_LIN_SCHED_RUN_MODE_ONCE
     NULL = _cconsts.NX_LIN_SCHED_RUN_MODE_NULL
@@ -2178,6 +2244,7 @@ class LinSchedEntryType(enum.Enum):
             The node configuration service is defined as raw data bytes
             in :any:`LinSchedEntry.nc_ff_data_bytes`.
     """
+
     UNCONDITIONAL = _cconsts.NX_LIN_SCHED_ENTRY_TYPE_UNCONDITIONAL
     SPORADIC = _cconsts.NX_LIN_SCHED_ENTRY_TYPE_SPORADIC
     EVENT_TRIGGERED = _cconsts.NX_LIN_SCHED_ENTRY_TYPE_EVENT_TRIGGERED
@@ -2185,7 +2252,7 @@ class LinSchedEntryType(enum.Enum):
 
 
 class FrmLinChecksum(enum.Enum):
-    """LIN Frame Transmitted Checksum
+    """LIN Frame Transmitted Checksum.
 
     Values:
         CLASSIC:
@@ -2193,12 +2260,14 @@ class FrmLinChecksum(enum.Enum):
         ENHANCED:
             Enhanced checksum.
     """
+
     CLASSIC = _cconsts.NX_FRM_LIN_CHECKSUM_CLASSIC
     ENHANCED = _cconsts.NX_FRM_LIN_CHECKSUM_ENHANCED
 
 
 class FrameType(enum.Enum):
     """Frame format type."""
+
     CAN_DATA = _cconsts.NX_FRAME_TYPE_CAN_DATA
     CAN_REMOTE = _cconsts.NX_FRAME_TYPE_CAN_REMOTE
     CAN_BUS_ERROR = _cconsts.NX_FRAME_TYPE_CAN_BUS_ERROR
